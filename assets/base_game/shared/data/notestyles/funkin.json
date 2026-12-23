@@ -29,13 +29,13 @@
 				"holdNote_holdNoteOffsets": [0, 0],
 				"holdNote_holdNoteAnimations": {
 					"up": {"prefix": "green hold piece"},
-					"up end": {"prefix": "green end hold"},
+					"up end": {"prefix": "green hold end"},
 					"down": {"prefix": "blue hold piece"},
-					"down end": {"prefix": "blue end hold"},
+					"down end": {"prefix": "blue hold end"},
 					"left": {"prefix": "purple hold piece"},
-					"left end": {"prefix": "purple end hold"},
+					"left end": {"prefix": "purple hold end"},
 					"right": {"prefix": "red hold piece"},
-					"right end": {"prefix": "red end hold"}
+					"right end": {"prefix": "red hold end"}
 				}
 			},
 			"noteStrumline_data": {

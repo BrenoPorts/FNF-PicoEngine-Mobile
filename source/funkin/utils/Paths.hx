@@ -343,6 +343,7 @@ class Paths
 		['images/menus/storymode_menu/', 'images/menus/story_mode_menu/'],
 		['images/menus/backgrounds/', 'images/menus/'],
 		['images/menus/mods/', 'images/menus/mods_menu/'],
+		['images/noteSkins/NOTE_assets.', 'images/noteSkins/default-note.'],
 		['images/modsMenuButtons', 'images/menus/mods_menu/modsMenuButtons'],
 		['sounds/hitsound', 'sounds/menus/options_menu/hitsound'],
 		['sounds/clickText', 'sounds/dialogue/default/clickText'],

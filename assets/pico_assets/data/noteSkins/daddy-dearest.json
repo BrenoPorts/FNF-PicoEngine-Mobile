@@ -5,7 +5,7 @@
 	"useNoteSkins": "Opponent",
 	"data_Assets": {
 		"noteStyle_data": {
-			"noteStyle_notePath": "ui/notes/Dad-Notes",
+			"noteStyle_notePath": "ui/noteSkins/daddy-dearest-note",
 			"noteStyle_noteScale": 0.7,
 			"noteStyle_noteOffsets": [
 				0,
@@ -34,7 +34,7 @@
 				}
 			},
 			"holdNote_data": {
-				"holdNote_holdNotePath": "ui/notes/Dad-Notes",
+				"holdNote_holdNotePath": "ui/noteSkins/daddy-dearest-note",
 				"holdNote_holdNoteOffsets": [
 					0,
 					0
@@ -83,7 +83,7 @@
 				}
 			},
 			"noteStrumline_data": {
-				"noteStrum_strumPath": "ui/notes/Dad-Notes",
+				"noteStrum_strumPath": "ui/noteSkins/daddy-dearest-note",
 				"noteStrum_strumOffsets": [
 					0,
 					0

@@ -1606,6 +1606,12 @@ class NoteStyleData
 		cfg.pixelNoteScale = rt.noteScale;
 		cfg.pixelHoldScale = rt.holdScale > 0 ? rt.holdScale : rt.noteScale;
 		cfg.pixelStrumScale = rt.strumScale > 0 ? rt.strumScale : rt.noteScale;
+		cfg.pixelNoteColumns = 4;
+		cfg.pixelNoteRows = 5;
+		cfg.pixelHoldColumns = 4;
+		cfg.pixelHoldRows = 2;
+		cfg.pixelStrumColumns = 4;
+		cfg.pixelStrumRows = 5;
 		cfg.animations = new Map<String, NoteSkinAnim>();
 		cfg.uiAssets = rt.uiAssets;
 
@@ -1863,18 +1869,18 @@ class NoteStyleData
 				rt.strumAnims.set(key, { prefix: prefix, fps: fps, loop: loop, name: key });
 		}
 
-		putNote('left', 'arrowLEFT');
-		putNote('down', 'arrowDOWN');
-		putNote('up', 'arrowUP');
-		putNote('right', 'arrowRIGHT');
-		putNote('purple', 'arrowLEFT');
-		putNote('blue', 'arrowDOWN');
-		putNote('green', 'arrowUP');
-		putNote('red', 'arrowRIGHT');
-		putNote('purplescroll', 'arrowLEFT');
-		putNote('bluescroll', 'arrowDOWN');
-		putNote('greenscroll', 'arrowUP');
-		putNote('redscroll', 'arrowRIGHT');
+		putNote('left', 'purple0');
+		putNote('down', 'blue0');
+		putNote('up', 'green0');
+		putNote('right', 'red0');
+		putNote('purple', 'purple0');
+		putNote('blue', 'blue0');
+		putNote('green', 'green0');
+		putNote('red', 'red0');
+		putNote('purplescroll', 'purple0');
+		putNote('bluescroll', 'blue0');
+		putNote('greenscroll', 'green0');
+		putNote('redscroll', 'red0');
 
 		putHold('left hold', 'purple hold piece');
 		putHold('down hold', 'blue hold piece');
@@ -2029,9 +2035,9 @@ class NoteStyleData
 		return asset(style, pixel ? 'holdNotePixel' : 'holdNote');
 	}
 
-	public function noteStrumline(?style:String, ?pixel:Bool = false):String
+	public function noteStrumline(?style:String, ?pixel:Bool = false, ?fromCharacter:Bool = false):String
 	{
-		var rt = getRuntime(normalizeStyle(style));
+		var rt = getRuntime(normalizeStyle(style), fromCharacter);
 		if(rt != null && rt.strumSprite != null && rt.strumSprite.length > 0)
 			return rt.strumSprite;
 		if(rt != null && rt.noteSprite != null && rt.noteSprite.length > 0)

@@ -566,6 +566,7 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 
 	var usePixelNotes:Bool = noteStyleUsesPixel(noteSkinConfig);
 	if(usePixelNotes) {
+		var pixelGrid:Bool = false;
 		var assetType:String = isSustainNote ? 'holdNotePixel' : 'notePixel';
 		var pixelAsset:String = resolveNoteSkinAsset(skin, noteSkinConfig, assetType);
 		if(noteSkinAtlasExists(pixelAsset))
@@ -597,10 +598,11 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 			if(columns < 1) columns = 1;
 			if(rows < 1) rows = 1;
 			loadGraphic(graphic, true, Math.floor(graphic.width / columns), Math.floor(graphic.height / rows));
+			pixelGrid = true;
 			if(isSustainNote)
 				originalHeight = graphic.height / rows;
 		}
-		loadNoteAnims(assetType);
+		loadNoteAnims(assetType, pixelGrid);
 		antialiasing = false;
 		// Psych: pixel notes use daPixelZoom once (not noteStyle 0.7)
 		var pxZoom:Float = PlayState.daPixelZoom;
@@ -714,9 +716,21 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 		animation.addByPrefix(name, prefix, framerate, doLoop);
 	}
 
-	function loadNoteAnims(assetType:String) {
+	function loadNoteAnims(assetType:String, pixelGrid:Bool = false) {
 		if (colArray[noteData] == null)
 			return;
+
+		if (pixelGrid)
+		{
+			if (isSustainNote)
+			{
+				animation.add(colArray[noteData] + 'holdend', [noteData + 4], 24, true);
+				animation.add(colArray[noteData] + 'hold', [noteData], 24, true);
+			}
+			else
+				animation.add(colArray[noteData] + 'Scroll', [noteData + 4], 24, true);
+			return;
+		}
 
 		// Psych Engine (source/objects/Note.hx) prefixes:
 		//   Scroll  → purple0 / blue0 / green0 / red0

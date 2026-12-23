@@ -1,7 +1,7 @@
 {
   "renderType": "sparrow",
   "assetPath": "characters/darnell",
-  "noteStyle": "Darnell-Notes",
+  "noteStyle": "darnell",
   "game-over": "darnell-dead",
   "Type": "player",
   "flipX": false,

@@ -1,7 +1,7 @@
 {
   "renderType": "sparrow",
   "assetPath": "characters/tabi",
-  "noteStyle": "NOTE-Tabi",
+  "noteStyle": "tabi",
   "Type": "opponent",
   "flipX": false,
   "singTime": 8,

@@ -1,7 +1,7 @@
 {
   "renderType": "sparrow",
   "assetPath": "characters/bf/christmas/boyfriend-christmas",
-  "noteStyle": "bf",
+  "noteStyle": "boyfriend",
   "game-over": "bf-dead",
   "Type": "player",
   "flipX": true,

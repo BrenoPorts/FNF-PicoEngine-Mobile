@@ -4,7 +4,7 @@
 	"fallback": null,
 	"noteStyle_Assets": {
 		"noteStyle_data": {
-			"noteStyle_notePath": "week6/images/weeb/pixelUI/noteSkins/pixel-note",
+			"noteStyle_notePath": "noteSkins/pixel/NOTE_assets",
 			"noteStyle_noteScale": 0.7,
 			"noteStyle_noteOffsets": [0, 0],
 			"noteStyle_noteAnimations_Data": {
@@ -25,7 +25,7 @@
 					{"prefix": "arrowRIGHT"}
 				],
 			"holdNote_data": {
-				"holdNote_holdNotePath": "week6/images/weeb/pixelUI/noteSkins/pixel-hold-ends-note",
+				"holdNote_holdNotePath": "noteSkins/pixel/NOTE_assetsENDS",
 				"holdNote_holdNoteOffsets": [0, 0],
 				"holdNote_holdNoteAnimations": {
 					"up": {"prefix": "green hold piece"},
@@ -39,7 +39,7 @@
 				}
 			},
 			"noteStrumline_data": {
-				"noteStrum_strumPath": "week6/images/weeb/pixelUI/noteSkins/pixel-note",
+				"noteStrum_strumPath": "noteSkins/pixel/NOTE_assets",
 				"noteStrum_strumOffsets": [0, 0],
 				"noteStrum_strumScale": 0.7,
 				"noteStrum_strumAnimations": {
@@ -187,7 +187,7 @@
 			"comboScale": 0.45,
 			"comboHidden": false
 		},
-		"allowRGB": false,
+		"allowRGB": true,
 		"allowPixel": true
 		}
 	}

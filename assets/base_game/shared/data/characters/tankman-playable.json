@@ -1,7 +1,7 @@
 {
   "renderType": "sparrow",
   "assetPath": "characters/tankmanCaptain",
-  "noteStyle": "Tankman-Notes",
+  "noteStyle": "tankman",
   "Type": "player",
   "flipX": true,
   "singTime": 4,

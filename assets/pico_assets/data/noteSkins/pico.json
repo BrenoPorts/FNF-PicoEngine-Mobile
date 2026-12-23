@@ -5,7 +5,7 @@
 	"useNoteSkins": "Both",
 	"data_Assets": {
 		"noteStyle_data": {
-			"noteStyle_notePath": "ui/notes/Pico-Notes",
+			"noteStyle_notePath": "ui/noteSkins/pico-note",
 			"noteStyle_noteScale": 0.7,
 			"noteStyle_noteOffsets": [
 				0,
@@ -34,7 +34,7 @@
 				}
 			},
 			"holdNote_data": {
-				"holdNote_holdNotePath": "ui/notes/Pico-Notes",
+				"holdNote_holdNotePath": "ui/noteSkins/pico-note",
 				"holdNote_holdNoteOffsets": [
 					0,
 					0
@@ -83,7 +83,7 @@
 				}
 			},
 			"noteStrumline_data": {
-				"noteStrum_strumPath": "ui/notes/Pico-Notes",
+				"noteStrum_strumPath": "ui/noteSkins/pico-note",
 				"noteStrum_strumOffsets": [
 					0,
 					0

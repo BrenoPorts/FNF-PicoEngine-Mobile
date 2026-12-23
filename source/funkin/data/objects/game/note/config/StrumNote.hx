@@ -73,11 +73,13 @@ class StrumNote extends FlxSprite
 		var lastAnim:String = null;
 		if(animation.curAnim != null) lastAnim = animation.curAnim.name;
 
-		noteSkinConfig = NoteData.notestyles.config(texture, NoteData.noteStyle.usesCharacterNoteStyle(player == 1));
+		var fromCharacter:Bool = NoteData.noteStyle.usesCharacterNoteStyle(player == 1);
+		var pixelGrid:Bool = false;
+		noteSkinConfig = NoteData.notestyles.config(texture, fromCharacter);
 		if(Note.noteStyleUsesPixel())
 		{
 			var assetType:String = 'noteStrumlinePixel';
-			var assetPath:String = NoteData.notestyles.noteStrumline(texture, true);
+			var assetPath:String = NoteData.notestyles.noteStrumline(texture, true, fromCharacter);
 			if(Note.noteSkinAtlasExists(assetPath))
 			{
 				frames = Note.getNoteSkinAtlas(assetPath);
@@ -95,6 +97,7 @@ class StrumNote extends FlxSprite
 				if(columns < 1) columns = 1;
 				if(rows < 1) rows = 1;
 				loadGraphic(graphic, true, Math.floor(graphic.width / columns), Math.floor(graphic.height / rows));
+				pixelGrid = true;
 			}
 
 			antialiasing = false;
@@ -114,7 +117,7 @@ class StrumNote extends FlxSprite
 		}
 		else
 		{
-			var assetPath:String = NoteData.notestyles.noteStrumline(texture);
+			var assetPath:String = NoteData.notestyles.noteStrumline(texture, false, fromCharacter);
 			if(!Note.noteSkinAtlasExists(assetPath))
 				assetPath = 'noteSkins/NOTE_assets';
 			frames = Note.noteSkinAtlasExists(assetPath) ? Note.getNoteSkinAtlas(assetPath) : null;
@@ -149,6 +152,22 @@ class StrumNote extends FlxSprite
 				if (!Note.addAnimationFromConfig(animation, name, noteSkinConfig, altKey))
 					animation.addByPrefix(name, prefix, fps, loop);
 			}
+		}
+
+		if (pixelGrid)
+		{
+			var lane:Int = Std.int(Math.abs(noteData)) % 4;
+			animation.add('purple', [4]);
+			animation.add('blue', [5]);
+			animation.add('green', [6]);
+			animation.add('red', [7]);
+			animation.add('static', [lane]);
+			animation.add('pressed', [lane + 4, lane + 8], 12, false);
+			animation.add('confirm', [lane + 12, lane + 16], 24, false);
+			updateHitbox();
+			if (lastAnim != null)
+				playAnim(lastAnim, true);
+			return;
 		}
 
 		Note.addAnimationFromConfig(animation, 'green', noteSkinConfig, 'green');

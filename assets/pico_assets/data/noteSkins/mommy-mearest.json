@@ -5,7 +5,7 @@
 	"useNoteSkins": "Opponent",
 	"data_Assets": {
 		"noteStyle_data": {
-			"noteStyle_notePath": "noteSkins/NOTE_assets",
+			"noteStyle_notePath": "noteSkins/default-note",
 			"noteStyle_noteScale": 0.7,
 			"noteStyle_noteOffsets": [
 				0,
@@ -34,7 +34,7 @@
 				}
 			},
 			"holdNote_data": {
-				"holdNote_holdNotePath": "noteSkins/NOTE_assets",
+				"holdNote_holdNotePath": "noteSkins/default-note",
 				"holdNote_holdNoteOffsets": [
 					0,
 					0
@@ -83,7 +83,7 @@
 				}
 			},
 			"noteStrumline_data": {
-				"noteStrum_strumPath": "noteSkins/NOTE_assets",
+				"noteStrum_strumPath": "noteSkins/default-note",
 				"noteStrum_strumOffsets": [
 					0,
 					0
@@ -185,46 +185,46 @@
 				"noteSplash_Left": [
 					{
 						"name": "purpleSplash1",
-						"prefix": "note splash purple 1"
+						"prefix": "vanilla splash purple 1"
 					},
 					{
 						"name": "purpleSplash2",
-						"prefix": "note splash purple 2"
+						"prefix": "vanilla splash purple 2"
 					}
 				],
 				"noteSplash_Down": [
 					{
 						"name": "blueSplash1",
-						"prefix": "note splash blue 1"
+						"prefix": "vanilla splash blue 1"
 					},
 					{
 						"name": "blueSplash2",
-						"prefix": "note splash blue 2"
+						"prefix": "vanilla splash blue 2"
 					}
 				],
 				"noteSplash_Up": [
 					{
 						"name": "greenSplash1",
-						"prefix": "note splash green 1"
+						"prefix": "vanilla splash green 1"
 					},
 					{
 						"name": "greenSplash2",
-						"prefix": "note splash green 2"
+						"prefix": "vanilla splash green 2"
 					}
 				],
 				"noteSplash_Right": [
 					{
 						"name": "redSplash1",
-						"prefix": "note splash red 1"
+						"prefix": "vanilla splash red 1"
 					},
 					{
 						"name": "redSplash2",
-						"prefix": "note splash red 2"
+						"prefix": "vanilla splash red 2"
 					}
 				]
 			}
 		},
-		"allowRGB": false,
+		"allowRGB": true,
 		"allowPixel": false,
 		"holdNoteCover_data": {
 			"offsets": [

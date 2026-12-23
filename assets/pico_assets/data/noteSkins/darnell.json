@@ -5,7 +5,7 @@
 	"useNoteSkins": "Opponent",
 	"data_Assets": {
 		"noteStyle_data": {
-			"noteStyle_notePath": "ui/notes/Darnell-Notes",
+			"noteStyle_notePath": "ui/noteSkins/darnell-note",
 			"noteStyle_noteScale": 0.7,
 			"noteStyle_noteOffsets": [
 				0,
@@ -34,7 +34,7 @@
 				}
 			},
 			"holdNote_data": {
-				"holdNote_holdNotePath": "ui/notes/Darnell-Notes",
+				"holdNote_holdNotePath": "ui/noteSkins/darnell-note",
 				"holdNote_holdNoteOffsets": [
 					0,
 					0
@@ -83,7 +83,7 @@
 				}
 			},
 			"noteStrumline_data": {
-				"noteStrum_strumPath": "ui/notes/Darnell-Notes",
+				"noteStrum_strumPath": "ui/noteSkins/darnell-note",
 				"noteStrum_strumOffsets": [
 					0,
 					0

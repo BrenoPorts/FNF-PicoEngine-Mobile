@@ -4905,6 +4905,13 @@ class PlayState extends MusicBeatState
 		}
 
 		// TO DO: Find a better way to handle controller inputs, this should work for now
+		#if mobile
+		if(!controls.controllerMode)
+			for (i in 0...keysArray.length)
+				if(MobileInput.check(keysArray[i], JUST_RELEASED))
+					keyReleased(i);
+		#end
+
 		if((controls.controllerMode || strumsBlocked.contains(true)) && releaseArray.contains(true))
 			for (i in 0...releaseArray.length)
 				if(releaseArray[i] || strumsBlocked[i] == true)
