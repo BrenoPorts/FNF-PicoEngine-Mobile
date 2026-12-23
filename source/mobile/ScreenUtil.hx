@@ -88,6 +88,20 @@ class ScreenUtil
 		sprite.setPosition(centerX - sprite.width / 2, centerY - sprite.height / 2);
 	}
 
+	public static function coverScroll(sprite:FlxSprite, scrollY:Float):Void
+	{
+		if (sprite == null || sprite.width <= 0 || sprite.height <= 0)
+			return;
+		var needed:Float = Math.max(FlxG.width / sprite.width, FlxG.height * (1 + scrollY) / sprite.height);
+		if (needed > 1)
+		{
+			sprite.scale.x *= needed;
+			sprite.scale.y *= needed;
+			sprite.updateHitbox();
+		}
+		sprite.screenCenter();
+	}
+
 	public static function centerGroup(group:FlxTypedGroup<Dynamic>):Void
 	{
 		if (group == null)

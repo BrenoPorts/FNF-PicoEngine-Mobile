@@ -58,6 +58,7 @@ class MainMenuState extends MusicBeatState
 		bg.setGraphicSize(Std.int(bg.width * 1.175));
 		bg.updateHitbox();
 		bg.screenCenter();
+		#if mobile mobile.ScreenUtil.coverScroll(bg, yScroll); #end
 		add(bg);
 
 		camFollow = new FlxObject(0,0, 1,1);
@@ -69,6 +70,7 @@ class MainMenuState extends MusicBeatState
 		magenta.setGraphicSize(Std.int(magenta.width * 1.175));
 		magenta.updateHitbox();
 		magenta.screenCenter();
+		#if mobile mobile.ScreenUtil.coverScroll(magenta, yScroll); #end
 		magenta.visible = false;
 		magenta.color = 0xFFfd719b;
 		add(magenta);
@@ -76,29 +78,26 @@ class MainMenuState extends MusicBeatState
 		menuItems = new FlxTypedGroup<FlxSprite>();
 		add(menuItems);
 
+		if (!Paths.fileExists('images/menus/main_menu/menu_donate.png', IMAGE))
+			optionShit.remove('donate');
+
 		for (num => option in optionShit)
 		{
 			var item:FlxSprite = createMenuItem(option, 0, (num * 140) + 90);
 			item.y += (4 - optionShit.length) * 70; // Offsets for when you have anything other than 4 items
+			#if mobile item.y += mobile.ScreenUtil.verticalOffset; #end
 			item.screenCenter(X);
 		}
 
 		if (leftOption != null)
-			leftItem = createMenuItem(leftOption, 60, 490);
+			leftItem = createMenuItem(leftOption, 60, 490 #if mobile + mobile.ScreenUtil.verticalOffset * 2 #end);
 		if (rightOption != null)
 		{
-			rightItem = createMenuItem(rightOption, FlxG.width - 60, 490);
+			rightItem = createMenuItem(rightOption, FlxG.width - 60, 490 #if mobile + mobile.ScreenUtil.verticalOffset * 2 #end);
 			rightItem.x -= rightItem.width;
 		}
 
-		#if mobile
-		var mobileVersion:FlxText = new FlxText(0, FlxG.height - 36, 0, "Pico Engine Mobile v" + Application.current.meta.get('version'), 12);
-		mobileVersion.scrollFactor.set();
-		mobileVersion.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		add(mobileVersion);
-		#end
-
-		var versionText:FlxText = new FlxText(0, FlxG.height - 18, FlxG.width, 'v${picoEngineVersion}', 12);
+		var versionText:FlxText = new FlxText(0, FlxG.height - 18, FlxG.width, #if mobile 'Pico Engine Mobile v' + Application.current.meta.get('version') #else 'v${picoEngineVersion}' #end, 12);
 		versionText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		versionText.scrollFactor.set();
 		add(versionText);
