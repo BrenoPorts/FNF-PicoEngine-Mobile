@@ -867,7 +867,6 @@ class FreeplayMenuState extends MusicBeatState
 		{
 			vocals.stop();
 			FlxG.sound.list.remove(vocals);
-			vocals.group = null;
 		}
 		vocals = FlxDestroyUtil.destroy(vocals);
 
@@ -875,7 +874,6 @@ class FreeplayMenuState extends MusicBeatState
 		{
 			opponentVocals.stop();
 			FlxG.sound.list.remove(opponentVocals);
-			opponentVocals.group = null;
 		}
 		opponentVocals = FlxDestroyUtil.destroy(opponentVocals);
 	}

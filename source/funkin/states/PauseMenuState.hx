@@ -141,7 +141,7 @@ class PauseMenuState extends MusicBeatSubstate
 		// Pico Engine and By PlusEngine 
 		var now:Date = Date.now();
 		var dateTimeStr:String = LocaleUtils.formatDateTimeAccordingToDevice(now);
-		dateTimeText = new FlxText(0, 15 + 96, FlxG.width, dateTimeStr, 32);
+		dateTimeText = new FlxText(0, #if mobile Preferences.downScroll ? FlxG.height - 62 : #end 15 + 96, FlxG.width, dateTimeStr, 32);
 		dateTimeText.scrollFactor.set();
 		dateTimeText.setFormat(Paths.font('vcr.ttf'), 32, FlxColor.WHITE, CENTER);
 		dateTimeText.updateHitbox();
@@ -703,7 +703,6 @@ class PauseMenuState extends MusicBeatSubstate
 		if(pauseMusic != null)
 		{
 			FlxG.sound.list.remove(pauseMusic);
-			pauseMusic.group = null;
 			pauseMusic.destroy();
 			pauseMusic = null;
 		}

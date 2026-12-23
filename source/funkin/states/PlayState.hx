@@ -1068,15 +1068,15 @@ class PlayState extends MusicBeatState
 
 		if(Preferences.data.maxComboAppear)
 		{
-			comboHudText = new FlxText(-8, 259, 280, 'Combo: 0 (Max: 0)', 20);
+			comboHudText = new FlxText(#if mobile 0 #else -8 #end, 259, #if mobile 360 #else 280 #end, 'Combo: 0 (Max: 0)', 20);
 			comboHudText.setFormat(Paths.font('vcr.ttf'), 20, 0xFFFFF700, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 			comboHudText.scrollFactor.set();
 			uiGroup.add(comboHudText);
-			hitsHudText = new FlxText(-8, 289, 280, 'Total Notes Hits: 0 / 0', 20);
+			hitsHudText = new FlxText(#if mobile 0 #else -8 #end, 289, #if mobile 360 #else 280 #end, 'Total Notes Hits: 0 / 0', 20);
 			hitsHudText.setFormat(Paths.font('vcr.ttf'), 20, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 			hitsHudText.scrollFactor.set();
 			uiGroup.add(hitsHudText);
-			missHudText = new FlxText(-8, 319, 280, 'Misses: 0', 20);
+			missHudText = new FlxText(#if mobile 0 #else -8 #end, 319, #if mobile 360 #else 280 #end, 'Misses: 0', 20);
 			missHudText.setFormat(Paths.font('vcr.ttf'), 20, 0xFF36EAF7, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 			missHudText.scrollFactor.set();
 			missHudText.alpha = 0.8;
