@@ -5,11 +5,20 @@ import openfl.events.Event;
 import openfl.events.IOErrorEvent;
 
 import haxe.Exception;
-import sys.io.File;
+import #if mobile mobile.io.File #else sys.io.File #end;
 import lime.ui.*;
 
 import flixel.FlxBasic;
 import flash.net.FileFilter;
+
+#if mobile
+enum abstract FileDialogType(Int)
+{
+	var OPEN;
+	var OPEN_DIRECTORY;
+	var SAVE;
+}
+#end
 
 class FileDialogHandler extends FlxBasic
 {
@@ -39,6 +48,16 @@ class FileDialogHandler extends FlxBasic
 		this._dialogMode = SAVE;
 		_startUp(onComplete, onCancel, onError);
 
+		#if mobile
+		try
+		{
+			this.path = StorageUtil.exportFile(fileName, dataToSave);
+			onSaveComplete(null);
+		}
+		catch(e:Dynamic) onErrorFn(null);
+		return;
+		#end
+
 		removeEvents();
 		_currentEvent = onSaveComplete;
 		_fileRef.addEventListener(#if desktop Event.SELECT #else Event.COMPLETE #end, _currentEvent);
@@ -54,6 +73,10 @@ class FileDialogHandler extends FlxBasic
 
 		this._dialogMode = OPEN;
 		_startUp(onComplete, onCancel, onError);
+		#if mobile
+		onCancelFn(null);
+		return;
+		#end
 		if(filter == null) filter = [new FileFilter('JSON', 'json')];
 		#if mac
 		filter = [];
@@ -74,6 +97,11 @@ class FileDialogHandler extends FlxBasic
 
 		this._dialogMode = OPEN_DIRECTORY;
 		_startUp(onComplete, onCancel, onError);
+		#if mobile
+		this.path = StorageUtil.getExportsPath();
+		onLoadDirectoryComplete(null);
+		return;
+		#end
 
 		removeEvents();
 		_currentEvent = onLoadDirectoryComplete;
@@ -86,8 +114,10 @@ class FileDialogHandler extends FlxBasic
 	public var completed:Bool = true;
 	function onSaveComplete(_)
 	{
+		#if !mobile
 		@:privateAccess
 		this.path = _fileRef._trackSavedPath;
+		#end
 		this.completed = true;
 		trace('Saved file to: $path');
 
@@ -112,8 +142,10 @@ class FileDialogHandler extends FlxBasic
 
 	function onLoadDirectoryComplete(_)
 	{
+		#if !mobile
 		@:privateAccess
 		this.path = _fileRef.__path;
+		#end
 		this.completed = true;
 		trace('Loaded directory: $path');
 
@@ -176,11 +208,13 @@ class FileReferenceCustom extends FileReference
 {
 	@:allow(backend.FileDialogHandler)
 	var _trackSavedPath:String;
+	#if desktop
 	override function saveFileDialog_onSelect(path:String):Void
 	{
 		_trackSavedPath = path;
 		super.saveFileDialog_onSelect(path);
 	}
+	#end
 	
 	public function browseEx(browseType:FileDialogType = OPEN, ?defaultName:String, ?title:String = null, ?typeFilter:Array<FileFilter> = null):Bool
 	{

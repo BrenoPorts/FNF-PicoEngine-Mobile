@@ -274,7 +274,7 @@ class StageWeekEnd1Erect extends BaseStage
             }
             rainShader.intensity = rainShaderStartIntensity;
             #if LEGACY_PSYCH
-            FlxG.camera.setFilters([new ShaderFilter(rainShader)]);
+            FlxG.camera.filters = [new ShaderFilter(rainShader)];
             #else
             FlxG.camera.filters = [new ShaderFilter(rainShader)];
             #end

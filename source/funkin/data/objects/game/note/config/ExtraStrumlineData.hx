@@ -3,8 +3,8 @@ package funkin.data.objects.game.note.config;
 import haxe.Json;
 import openfl.utils.Assets;
 #if MODS_ALLOWED
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 
 /**

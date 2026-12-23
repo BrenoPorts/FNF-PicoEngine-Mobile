@@ -1,9 +1,9 @@
 package funkin.utils.engines.pico;
 
 import haxe.Json;
-import sys.io.File;
+import #if mobile mobile.io.File #else sys.io.File #end;
 import sys.io.Process;
-import sys.FileSystem;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
 
 class LocaleUtils
 {

@@ -70,7 +70,7 @@ class StoryModeMenuState extends MusicBeatState
 
 		var ui_tex = Paths.getSparrowAtlas('menus/storymode_menu/ui/menu_ui');
 		var bgYellow:FlxSprite = new FlxSprite(0, 56).makeGraphic(FlxG.width, 386, 0xFFF9CF51);
-		bgSprite = new FlxSprite(0, 56);
+		bgSprite = new FlxSprite(#if mobile mobile.ScreenUtil.sideOffset #else 0 #end, 56);
 
 		grpWeekText = new FlxTypedGroup<MenuItem>();
 		add(grpWeekText);
@@ -142,7 +142,7 @@ class StoryModeMenuState extends MusicBeatState
 		difficultySelectors = new FlxGroup();
 		add(difficultySelectors);
 
-		leftArrow = new FlxSprite(850, grpWeekText.members[0].y + 10);
+		leftArrow = new FlxSprite(850 #if mobile + mobile.ScreenUtil.sideOffset #end, grpWeekText.members[0].y + 10);
 		leftArrow.antialiasing = Preferences.data.antialiasing;
 		if(ui_tex != null)
 		{
@@ -203,6 +203,10 @@ class StoryModeMenuState extends MusicBeatState
 		changeWeek();
 		changeDifficulty();
 		super.create();
+
+		#if mobile
+		addMenuControls();
+		#end
 	}
 
 	override function closeSubState()
@@ -246,6 +250,24 @@ class StoryModeMenuState extends MusicBeatState
 				FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
 				changeDiff = true;
 			}
+
+			#if mobile
+			if(this == MobileInput.topState())
+			{
+				var camera:FlxCamera = TouchUtil.getStateCamera(this);
+				if(TouchUtil.tapped(leftArrow, camera)) changeDifficulty(-1);
+				else if(TouchUtil.tapped(rightArrow, camera)) changeDifficulty(1);
+				else
+				{
+					MobileControls.handleList(this, cast grpWeekText.members, curWeek, function(change:Int)
+					{
+						changeWeek(change);
+						FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'));
+						changeDifficulty();
+					});
+				}
+			}
+			#end
 
 			if(FlxG.mouse.wheel != 0)
 			{

@@ -1,0 +1,113 @@
+{
+	"dependencies": [
+		{
+			"name": "android-manager",
+			"type": "git",
+			"dir": null,
+			"ref": "063e3fae85d68ce7412f080d25fe486e84122c2c",
+			"url": "https://github.com/MultiSliceCrew/android-manager"
+		},
+		{
+			"name": "flixel",
+			"type": "git",
+			"dir": null,
+			"ref": "a05db74b890a711d877384b4bb87b54fa519a4c6",
+			"url": "https://github.com/FunkinCrew/flixel"
+		},
+		{
+			"name": "flixel-addons",
+			"type": "git",
+			"dir": null,
+			"ref": "7628435364c4a45440d1e5db656741b66a8cd2ec",
+			"url": "https://github.com/FunkinCrew/flixel-addons"
+		},
+		{
+			"name": "flxanimate",
+			"type": "git",
+			"dir": null,
+			"ref": "0188d47c982913eb10fad7bd75f062ddfc680f4b",
+			"url": "https://github.com/Dot-Stuff/flxanimate"
+		},
+		{
+			"name": "format",
+			"type": "haxelib",
+			"version": "3.8.0"
+		},
+		{
+			"name": "funkin.vis",
+			"type": "git",
+			"dir": null,
+			"ref": "02bada154b474c2554709b9d12aef0cbf0da3ec9",
+			"url": "https://github.com/FunkinCrew/funkVis"
+		},
+		{
+			"name": "grig.audio",
+			"type": "git",
+			"dir": "src",
+			"ref": "6409f3c6d1b4c52176813d3ede86c0d34e8af2c1",
+			"url": "https://github.com/FunkinCrew/grig.audio"
+		},
+		{
+			"name": "hscript-iris",
+			"type": "git",
+			"dir": null,
+			"ref": "8867c9a801a051e2bc5f9c03f06e8f88e6c574f9",
+			"url": "https://github.com/pisayesiwsi/hscript-iris"
+		},
+		{
+			"name": "hxcpp",
+			"type": "git",
+			"dir": null,
+			"ref": "0a1a442fd058e5dc48c726904d3e473f4082039d",
+			"url": "https://github.com/FunkinCrew/hxcpp"
+		},
+		{
+			"name": "hxcpp-debug-server",
+			"type": "git",
+			"dir": "hxcpp-debug-server",
+			"ref": "7459934666a473a4cc4d066ba4a93ef92f1ce94c",
+			"url": "https://github.com/FunkinCrew/hxcpp-debugger"
+		},
+		{
+			"name": "hxp",
+			"type": "haxelib",
+			"version": "1.3.0"
+		},
+		{
+			"name": "hxvlc",
+			"type": "haxelib",
+			"version": "2.3.2"
+		},
+		{
+			"name": "lime",
+			"type": "git",
+			"dir": null,
+			"ref": "14bc4e233726fd3b3686e1a8fd977615c82b3c1e",
+			"url": "https://github.com/FunkinCrew/lime"
+		},
+		{
+			"name": "linc_luajit",
+			"type": "git",
+			"dir": null,
+			"ref": "daf0664aee99aa8b8d6bdd1eda993a1c3a399067",
+			"url": "https://github.com/superpowers04/linc_luajit"
+		},
+		{
+			"name": "openfl",
+			"type": "git",
+			"dir": null,
+			"ref": "4499eed6fa4024f716c731995802526b45c42778",
+			"url": "https://github.com/FunkinCrew/openfl"
+		},
+		{
+			"name": "tink_core",
+			"type": "haxelib",
+			"version": "1.26.0"
+		},
+		{
+			"name": "tjson",
+			"type": "haxelib",
+			"version": "1.4.0"
+		}
+	]
+}

@@ -88,7 +88,7 @@ class AchievementsMenuState extends MusicBeatState
 		pageText.scrollFactor.set();
 		add(pageText);
 
-		pageHintText = new FlxText(0, 52, FlxG.width, 'Press Q/E to Change Page', 14);
+		pageHintText = new FlxText(0, 52, FlxG.width, #if mobile 'Tap Here to Change Page' #else 'Press Q/E to Change Page' #end, 14);
 		pageHintText.setFormat(Paths.font("vcr.ttf"), 14, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		pageHintText.borderSize = 1;
 		pageHintText.scrollFactor.set();
@@ -138,6 +138,10 @@ class AchievementsMenuState extends MusicBeatState
 
 		FlxG.camera.follow(camFollow, null, 0.15);
 		FlxG.camera.scroll.y = -FlxG.height;
+
+		#if mobile
+		addMenuControls();
+		#end
 	}
 
 	function resolveCategory(id:String, data:Dynamic):String
@@ -294,6 +298,29 @@ class AchievementsMenuState extends MusicBeatState
 			else if(FlxG.keys.justPressed.E || (FlxG.keys.pressed.SHIFT && controls.UI_RIGHT_P))
 				changePage(1);
 
+			#if mobile
+			if(this == MobileInput.topState())
+			{
+				var camera:FlxCamera = TouchUtil.getStateCamera(this);
+				var point:FlxPoint = TouchUtil.tapPosition(camera);
+				if(point != null)
+				{
+					if(point.y < pageHintText.y + pageHintText.height + 12)
+						changePage(point.x < FlxG.width / 2 ? -1 : 1);
+					else
+					{
+						var index:Int = TouchUtil.tappedIndex(cast grpOptions.members, camera);
+						if(index != -1 && index != curSelected)
+						{
+							curSelected = index;
+							changeSelection();
+						}
+					}
+					point.put();
+				}
+			}
+			#end
+
 			if(pageOptions.length > 1)
 			{
 				var add:Int = 0;
@@ -353,7 +380,7 @@ class AchievementsMenuState extends MusicBeatState
 		if(pageOptions.length < 1)
 		{
 			nameText.text = 'No Achievements in Category';
-			descText.text = 'Switch page with Q / E';
+			descText.text = #if mobile 'Tap the page name to switch' #else 'Switch page with Q / E' #end;
 			progressBar.visible = false;
 			progressTxt.visible = false;
 			camFollow.setPosition(FlxG.width / 2, 200);

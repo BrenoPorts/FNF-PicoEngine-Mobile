@@ -1037,7 +1037,7 @@ class LoadingScreenState extends MusicBeatState
 				// On sys, only read from disk when the file is really there;
 				// assets that exist only in the build (e.g. renamed from
 				// base_game) must come from OpenFL, like Paths.returnSound.
-				var sound:Sound = #if sys (FileSystem.exists(file) ? Sound.fromFile(file) : OpenFlAssets.getSound(file, false)) #else OpenFlAssets.getSound(file, false) #end;
+				var sound:Sound = #if sys (FileSystem.exists(file) ? Paths.loadSoundFile(file) : OpenFlAssets.getSound(file, false)) #else OpenFlAssets.getSound(file, false) #end;
 				mutex.acquire();
 				Paths.currentTrackedSounds.set(file, sound);
 				mutex.release();
@@ -1070,7 +1070,7 @@ class LoadingScreenState extends MusicBeatState
 				if (#if sys FileSystem.exists(file) || #end OpenFlAssets.exists(file, IMAGE))
 				{
 					// Build-only assets (base_game) are not loose files on sys.
-					var bitmap:BitmapData = #if sys (FileSystem.exists(file) ? BitmapData.fromFile(file) : OpenFlAssets.getBitmapData(file, false)) #else OpenFlAssets.getBitmapData(file, false) #end;
+					var bitmap:BitmapData = #if sys (FileSystem.exists(file) ? Paths.loadBitmapFile(file) : OpenFlAssets.getBitmapData(file, false)) #else OpenFlAssets.getBitmapData(file, false) #end;
 
 					mutex.acquire();
 					requestedBitmaps.set(file, bitmap);

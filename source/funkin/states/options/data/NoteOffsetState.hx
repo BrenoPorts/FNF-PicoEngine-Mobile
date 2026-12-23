@@ -178,6 +178,10 @@ class NoteOffsetState extends MusicBeatState
 		Conductor.bpm = 128.0;
 		FlxG.sound.playMusic(Paths.music('menus/options_menu/offset-song'), 1, true);
 		super.create();
+
+		#if mobile
+		addMenuControls();
+		#end
 	}
 
 	var holdTime:Float = 0;
@@ -402,6 +406,10 @@ class NoteOffsetState extends MusicBeatState
 				FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'));
 			}
 		}
+
+		#if mobile
+		MobileControls.handleTap(this, changeModeText);
+		#end
 
 		if((!controls.controllerMode && controls.ACCEPT) ||
 		(controls.controllerMode && FlxG.gamepads.anyJustPressed(START)))

@@ -34,8 +34,8 @@ import openfl.display.BitmapData;
 import lime.utils.Assets;
 
 #if sys
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 
 #if DISCORD_ALLOWED
@@ -151,7 +151,11 @@ class ModsMenuState extends MusicBeatState
 				trace('created missing folder');
 				FileSystem.createDirectory(modFolder);
 			}
+			#if mobile
+			StorageUtil.openDataFolder();
+			#else
 			CoolUtil.openFolder(modFolder);
+			#end
 		});
 		add(buttonModFolder);*/
 
@@ -333,6 +337,10 @@ class ModsMenuState extends MusicBeatState
 
 		changeSelectedMod();
 		super.create();
+
+		#if mobile
+		addBackButton();
+		#end
 	}
 	
 	var nextAttempt:Float = 1;
@@ -885,7 +893,7 @@ class ModItem extends FlxSpriteGroup
 
 		var bmp:BitmapData = null;
 		#if sys
-		if(file != null && FileSystem.exists(file)) bmp = BitmapData.fromFile(file);
+		if(file != null && FileSystem.exists(file)) bmp = Paths.loadBitmapFile(file);
 		#end
 
 		if(bmp != null)

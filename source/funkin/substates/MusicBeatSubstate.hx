@@ -22,7 +22,7 @@ class MusicBeatSubstate extends FlxSubState
 	private var curDecBeat:Float = 0;
 	private var controls(get, never):Controls;
 
-	inline function get_controls():Controls
+	function get_controls():Controls
 	{
 		try
 		{
@@ -32,6 +32,43 @@ class MusicBeatSubstate extends FlxSubState
 		catch (e:Dynamic) {}
 		return null;
 	}
+
+	#if mobile
+	public var mobileCamera:FlxCamera;
+	public var backButton:mobile.MobileButton;
+
+	public function addMobileCamera():FlxCamera
+	{
+		if(mobileCamera == null) mobileCamera = MobileControls.createCamera();
+		return mobileCamera;
+	}
+
+	public function addBackButton():mobile.MobileButton
+	{
+		if(backButton != null) return backButton;
+		mobile.ScreenUtil.adaptMembers(members);
+		backButton = MobileControls.createBackButton(this, addMobileCamera());
+		add(backButton);
+		return backButton;
+	}
+
+	public function enableSwipe():Void
+		MobileInput.addSwipeState(this);
+
+	public function addMenuControls():Void
+	{
+		enableSwipe();
+		addBackButton();
+	}
+
+	override function destroy()
+	{
+		MobileInput.removeSwipeState(this);
+		MobileControls.destroyCamera(mobileCamera);
+		mobileCamera = null;
+		super.destroy();
+	}
+	#end
 
 	override function update(elapsed:Float)
 	{

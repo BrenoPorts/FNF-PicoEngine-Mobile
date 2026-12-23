@@ -48,14 +48,10 @@ import lime.utils.Assets;
 import openfl.utils.Assets as OpenFlAssets;
 import openfl.events.KeyboardEvent;
 
-#if (mobile || TOUCH_CONTROLS_ALLOWED)
-import lucas.mobile.backend.MobileData;
-import lucas.mobile.backend.MobileData.ExtraActions;
-import lucas.mobile.input.MobileInputID;
-import lucas.mobile.objects.Hitbox;
-import lucas.mobile.objects.TouchPad;
-import lucas.mobile.objects.TouchButton;
-import lucas.mobile.objects.MobileControls;
+#if mobile
+import mobile.Haptics;
+import mobile.Hitbox;
+import mobile.MobileButton;
 #end
 
 
@@ -646,14 +642,10 @@ class PlayState extends MusicBeatState
 	// Less laggy controls
 	private var keysArray:Array<String>;
 
-	#if (mobile || TOUCH_CONTROLS_ALLOWED)
-	/** P-Slice style mobile controls (hitbox / touch pad). */
-	public var mobileControls:MobileControls;
+	#if mobile
 	public var hitbox:Hitbox;
-	public var touchPad:TouchPad;
-	public var luaTouchPad:TouchPad;
-	public var camControls:FlxCamera;
-	public var tpadCam:FlxCamera;
+	public var pauseButton:MobileButton;
+	public var touchArrows:Bool = false;
 	#end
 	public var songName:String;
 
@@ -725,6 +717,10 @@ class PlayState extends MusicBeatState
 		guitarHeroSustains = Preferences.data.guitarHeroSustains;
 
 		// var gameCam:FlxCamera = FlxG.camera;
+		#if mobile
+		touchArrows = Preferences.touchArrows = Hitbox.isArrowsMode();
+		#end
+
 		camGame = initPsychCamera();
 		camHUD = new FlxCamera();
 		camCombo = new FlxCamera();
@@ -995,7 +991,7 @@ class PlayState extends MusicBeatState
 		timeTxt.alpha = 0;
 		timeTxt.borderSize = 2;
 		timeTxt.visible = updateTime = showTime;
-		if(Preferences.data.downScroll) timeTxt.y = FlxG.height - 44;
+		if(Preferences.downScroll) timeTxt.y = FlxG.height - 44;
 		if(Preferences.data.timeBarType == 'Song Name') timeTxt.text = Song.getDisplayName(SONG, SONG.song);
 		else if(Preferences.data.timeBarType == 'Default' || Preferences.data.timeBarType == 'Combined'
 			|| Preferences.data.timeBarType == 'Time Left' || Preferences.data.timeBarType == 'Time Elapsed')
@@ -1042,7 +1038,7 @@ class PlayState extends MusicBeatState
 		FlxG.worldBounds.set(0, 0, FlxG.width, FlxG.height);
 		moveCameraSection();
 
-		healthBar = new Bar(0, FlxG.height * (!Preferences.data.downScroll ? 0.89 : 0.11), 'ui/healthBar', function() return health, 0, 2);
+		healthBar = new Bar(0, FlxG.height * (!Preferences.downScroll ? 0.89 : 0.11), 'ui/healthBar', function() return health, 0, 2);
 		healthBar.screenCenter(X);
 		healthBar.leftToRight = false; // icons stay normal; in Opponent Mode hitting notes lowers health, which grows iconP2's side
 		healthBar.scrollFactor.set();
@@ -1172,23 +1168,8 @@ class PlayState extends MusicBeatState
 		splash.alpha = 0.000001; //cant make it invisible or it won't allow precaching
 
 
-		#if (mobile || TOUCH_CONTROLS_ALLOWED)
-		try {
-			MobileData.init();
-			// Hitbox (note lanes) — same flow as P-Slice addHitbox()
-			addMobileHitbox(false);
-			if (hitbox != null)
-			{
-				hitbox.visible = true;
-				hitbox.onButtonDown.add(onHintPress);
-				hitbox.onButtonUp.add(onHintRelease);
-			}
-			// Optional pause button touch pad (P-Slice: addTouchPad('NONE','P'))
-			addMobileTouchPad('NONE', 'P');
-			addMobileTouchPadCamera(false);
-		} catch(e:Dynamic) {
-			trace('[PlayState] Mobile controls init failed: ' + e);
-		}
+		#if mobile
+		addMobileControls();
 		#end
 
 		super.create();
@@ -1963,6 +1944,9 @@ class PlayState extends MusicBeatState
 			generateStaticArrows(0);
 			generateStaticArrows(1);
 			generateExtraStrumlines();
+			#if mobile
+			layoutTouchArrows();
+			#end
 			for (i in 0...playerStrums.length) {
 				setOnScripts('defaultPlayerStrumX' + i, playerStrums.members[i].x);
 				setOnScripts('defaultPlayerStrumY' + i, playerStrums.members[i].y);
@@ -1970,7 +1954,7 @@ class PlayState extends MusicBeatState
 			for (i in 0...opponentStrums.length) {
 				setOnScripts('defaultOpponentStrumX' + i, opponentStrums.members[i].x);
 				setOnScripts('defaultOpponentStrumY' + i, opponentStrums.members[i].y);
-				//if(Preferences.data.middleScroll) opponentStrums.members[i].visible = false;
+				//if(Preferences.middleScroll) opponentStrums.members[i].visible = false;
 			}
 
 			startedCountdown = true;
@@ -2026,7 +2010,7 @@ class PlayState extends MusicBeatState
 						{
 							note.copyAlpha = false;
 							note.alpha = note.multAlpha;
-							if(Preferences.data.middleScroll && !isPlayerNote(note))
+							if(Preferences.middleScroll && !isPlayerNote(note))
 								note.alpha *= 0.35;
 						}
 					});
@@ -2713,7 +2697,7 @@ class PlayState extends MusicBeatState
 								oldNote.resizeByRatio(curStepCrochet / Conductor.stepCrochet);
 							}
 
-							if(Preferences.data.downScroll)
+							if(Preferences.downScroll)
 								sustainNote.correctionOffset = 0;
 						}
 						else if(oldNote.isSustainNote)
@@ -2723,7 +2707,7 @@ class PlayState extends MusicBeatState
 						}
 
 						if (sustainNote.mustPress) sustainNote.x += FlxG.width / 2; // general offset
-						else if(Preferences.data.middleScroll)
+						else if(Preferences.middleScroll)
 						{
 							sustainNote.x += 310;
 							if(noteColumn > 1) //Up and Right
@@ -2736,7 +2720,7 @@ class PlayState extends MusicBeatState
 				{
 					swagNote.x += FlxG.width / 2; // general offset
 				}
-				else if(Preferences.data.middleScroll)
+				else if(Preferences.middleScroll)
 				{
 					swagNote.x += 310;
 					if(noteColumn > 1) //Up and Right
@@ -2864,8 +2848,8 @@ class PlayState extends MusicBeatState
 	public var skipArrowStartTween:Bool = false; //for lua
 	private function generateStaticArrows(player:Int):Void
 	{
-		var strumLineX:Float = Preferences.data.middleScroll ? STRUM_X_MIDDLESCROLL : STRUM_X;
-		var strumLineY:Float = Preferences.data.downScroll ? (FlxG.height - 150) : 50;
+		var strumLineX:Float = Preferences.middleScroll ? STRUM_X_MIDDLESCROLL : STRUM_X;
+		var strumLineY:Float = Preferences.downScroll ? (FlxG.height - 150) : 50;
 		for (i in 0...4)
 		{
 			// FlxG.log.add(i);
@@ -2874,11 +2858,11 @@ class PlayState extends MusicBeatState
 			if (!playerSide)
 			{
 				if(!Preferences.data.opponentStrums) targetAlpha = 0;
-				else if(Preferences.data.middleScroll) targetAlpha = 0.35;
+				else if(Preferences.middleScroll) targetAlpha = 0.35;
 			}
 
 			var babyArrow:StrumNote = new StrumNote(strumLineX, strumLineY, i, player);
-			babyArrow.downScroll = Preferences.data.downScroll;
+			babyArrow.downScroll = Preferences.downScroll;
 			if (!isStoryMode && !skipArrowStartTween)
 			{
 				//babyArrow.y -= 10;
@@ -2891,7 +2875,7 @@ class PlayState extends MusicBeatState
 				playerStrums.add(babyArrow);
 			else
 			{
-				if(Preferences.data.middleScroll)
+				if(Preferences.middleScroll)
 				{
 					babyArrow.x += 310;
 					if(i > 1) { //Up and Right
@@ -2903,7 +2887,7 @@ class PlayState extends MusicBeatState
 
 			strumLineNotes.add(babyArrow);
 			babyArrow.playerPosition();
-			if (opponentMode && Preferences.data.middleScroll)
+			if (opponentMode && Preferences.middleScroll)
 			{
 				// Like Codename Engine's centered fields: strumlines keep their sides,
 				// only the controlled side (dad) is centered and the CPU side splits.
@@ -2957,8 +2941,8 @@ class PlayState extends MusicBeatState
 
 		// Cap to requested count (order = file list order)
 		var maxLines:Int = Std.int(Math.min(count, loaded.length));
-		var baseY:Float = Preferences.data.downScroll ? (FlxG.height - 150) : 50;
-		var baseX:Float = Preferences.data.middleScroll ? STRUM_X_MIDDLESCROLL : STRUM_X;
+		var baseY:Float = Preferences.downScroll ? (FlxG.height - 150) : 50;
+		var baseX:Float = Preferences.middleScroll ? STRUM_X_MIDDLESCROLL : STRUM_X;
 
 		for (li in 0...maxLines)
 		{
@@ -2976,7 +2960,7 @@ class PlayState extends MusicBeatState
 			// Extra lines sit slightly offset so they don't fully overlap player/opponent
 			if(Math.abs(data.x) < 0.01 && Math.abs(data.y) < 0.01)
 			{
-				lineY += Preferences.data.downScroll ? -40 * (li + 1) : 40 * (li + 1);
+				lineY += Preferences.downScroll ? -40 * (li + 1) : 40 * (li + 1);
 			}
 
 			var playerFlag:Int = data.mustPress ? 1 : 0;
@@ -2989,7 +2973,7 @@ class PlayState extends MusicBeatState
 				if(lane > 3) lane = lane % 4;
 
 				var babyArrow:StrumNote = new StrumNote(lineX, lineY, lane, playerFlag);
-				babyArrow.downScroll = Preferences.data.downScroll;
+				babyArrow.downScroll = Preferences.downScroll;
 				babyArrow.alpha = 0;
 
 				if(data.scale > 0 && data.scale != 1)
@@ -3263,7 +3247,7 @@ class PlayState extends MusicBeatState
 			botplayTxt.alpha = 1 - Math.sin((Math.PI * botplaySine) / 180);
 		}
 
-		if ((controls.PAUSE#if (mobile || TOUCH_CONTROLS_ALLOWED) || (touchPad != null && touchPad.buttonP != null && touchPad.buttonP.justPressed) || (hitbox != null && hitbox.buttonExtra != null && hitbox.buttonExtra.justPressed)#end#if android || FlxG.android.justReleased.BACK#end) && startedCountdown && canPause && subState == null && !paused)
+		if ((controls.PAUSE) && startedCountdown && canPause && subState == null && !paused)
 		{
 			var ret:Dynamic = callOnScripts('onPause', null, true);
 			if(ret != LuaUtils.Function_Stop) {
@@ -3418,6 +3402,9 @@ class PlayState extends MusicBeatState
 								daNote.followStrumNote(strum, fakeCrochet, songSpeed / playbackRate);
 
 							var playerNote:Bool = isPlayerNote(daNote);
+							#if mobile
+							if(touchArrows && !playerNote && strumGroup == getOpponentStrums()) daNote.visible = false;
+							#end
 							if(playerNote)
 							{
 								// Botplay on the side the player controls (BF or Opponent)
@@ -3723,6 +3710,9 @@ class PlayState extends MusicBeatState
 				if(playerCharacter == null) playerCharacter = boyfriend;
 				playerCharacter.stunned = true;
 				deathCounter++;
+				#if mobile
+				Haptics.death();
+				#end
 
 				paused = true;
 				canResync = false;
@@ -3739,7 +3729,7 @@ class PlayState extends MusicBeatState
 				persistentDraw = false;
 				FlxTimer.globalManager.clear();
 				FlxTween.globalManager.clear();
-				FlxG.camera.setFilters([]);
+				FlxG.camera.filters = [];
 
 				if(GameOverState.deathDelay > 0)
 				{
@@ -4166,6 +4156,13 @@ class PlayState extends MusicBeatState
 				for (strum in opponentStrums)
 					if(strum != null) strum.texture = skin;
 		}
+		#if mobile
+		if(touchArrows)
+		{
+			if(isPlayer == playsAsBF()) layoutTouchPlayerArrows();
+			else layoutTouchOpponentArrows();
+		}
+		#end
 
 		if(notes != null)
 		{
@@ -4866,24 +4863,11 @@ class PlayState extends MusicBeatState
 			releaseArray.push(controls.justReleased(key));
 		}
 
-		#if (mobile || TOUCH_CONTROLS_ALLOWED)
-		// Merge hitbox / mobile note lanes into hold/press/release (order: L D U R)
-		if (hitbox != null)
-		{
-			var mobileBtns = [hitbox.buttonLeft, hitbox.buttonDown, hitbox.buttonUp, hitbox.buttonRight];
-			for (i in 0...4)
-			{
-				var b = mobileBtns[i];
-				if (b == null) continue;
-				if (b.pressed) holdArray[i] = true;
-				if (b.justPressed) pressArray[i] = true;
-				if (b.justReleased) releaseArray[i] = true;
-			}
-		}
-		else if (mobileControls != null && mobileControls.hitbox != null)
-		{
-			mobileControls.hitbox.applyToNoteInput(holdArray, pressArray, releaseArray);
-		}
+		#if mobile
+		if(!controls.controllerMode)
+			for (i in 0...keysArray.length)
+				if(strumsBlocked[i] != true && MobileInput.check(keysArray[i], JUST_PRESSED))
+					keyPressed(i);
 		#end
 
 		// TO DO: Find a better way to handle controller inputs, this should work for now
@@ -4954,6 +4938,10 @@ class PlayState extends MusicBeatState
 
 	function noteMissCommon(direction:Int, note:Note = null)
 	{
+		#if mobile
+		Haptics.miss();
+		#end
+
 		// score and data
 		var subtract:Float = pressMissDamage;
 		if(note != null) subtract = note.missHealth;
@@ -5109,6 +5097,9 @@ class PlayState extends MusicBeatState
 		if(result == LuaUtils.Function_Stop) return;
 
 		note.wasGoodHit = true;
+		#if mobile
+		if(!isSus && !cpuControlled) Haptics.noteHit();
+		#end
 
 		if (note.hitsoundVolume > 0 && !note.hitsoundDisabled)
 			FlxG.sound.play(Paths.sound(note.hitsound), note.hitsoundVolume);
@@ -5237,6 +5228,9 @@ class PlayState extends MusicBeatState
 	function updateHoldCoverForHit(note:Note):Void
 	{
 		if(note == null || !Preferences.data.holdCoverAppear) return;
+		#if mobile
+		if(touchArrows && !isPlayerNote(note)) return;
+		#end
 		var isHeadWithTail:Bool = !note.isSustainNote && note.tail.length > 0;
 		if(!note.isSustainNote && !isHeadWithTail) return;
 
@@ -5281,170 +5275,60 @@ class PlayState extends MusicBeatState
 	}
 
 	
-	#if (mobile || TOUCH_CONTROLS_ALLOWED)
-	/** P-Slice-style hitbox setup (camControls + Hitbox). */
-	public function addMobileHitbox(defaultDrawTarget:Bool = false):Void
+	#if mobile
+	function addMobileControls():Void
 	{
-		if (hitbox != null) return;
+		addMobileCamera();
 
-		var extraMode:ExtraActions = ExtraActions.NONE;
-		try {
-			if (MobileData.extraActions != null && Preferences.data != null && Reflect.hasField(Preferences.data, 'extraButtons'))
-				extraMode = MobileData.extraActions.get(Preferences.data.extraButtons);
-		} catch(e:Dynamic) {}
-
-		try {
-			hitbox = MobileData.setButtonsColors(new Hitbox(extraMode));
-		} catch(e:Dynamic) {
-			// Fallback ctor variants across P-Slice / lucas.mobile versions
-			try { hitbox = new Hitbox(extraMode); } catch(e2:Dynamic) {
-				try { hitbox = new Hitbox(); } catch(e3:Dynamic) {
-					trace('[PlayState] Hitbox create failed: ' + e3);
-					return;
-				}
-			}
-		}
-
-		camControls = new FlxCamera();
-		camControls.bgColor.alpha = 0;
-		FlxG.cameras.add(camControls, defaultDrawTarget);
-		hitbox.cameras = [camControls];
-		hitbox.visible = false;
+		hitbox = new Hitbox(keysArray.length);
+		hitbox.owner = this;
+		hitbox.arrowCamera = camHUD;
+		hitbox.arrowTargets = getTouchTargets;
 		add(hitbox);
+
+		pauseButton = MobileControls.createPauseButton(this, mobileCamera);
+		add(MobileControls.createPauseCircle(pauseButton, mobileCamera));
+		add(pauseButton);
 	}
 
-	public function removeMobileHitbox():Void
+	function getTouchTargets():Array<FlxSprite>
+		return cast getPlayerStrums().members;
+
+	function layoutTouchArrows():Void
 	{
-		if (hitbox != null)
+		if(!touchArrows) return;
+		layoutTouchPlayerArrows();
+		layoutTouchOpponentArrows();
+	}
+
+	function layoutTouchPlayerArrows():Void
+	{
+		var amplification:Float = Hitbox.getArrowsAmplification();
+		var shift:Float = Hitbox.ARROWS_SHIFT * amplification;
+		var size:Float = Note.swagWidth * Hitbox.getArrowsScale();
+		var stride:Float = size * Hitbox.getArrowsSpacing();
+		var firstCenter:Float = (FlxG.width - stride * 4) / 2 + Hitbox.ARROWS_X_OFFSET + Hitbox.ARROWS_CENTER_OFFSET - shift * 2;
+		var centerY:Float = (FlxG.height - size) * Hitbox.ARROWS_BOTTOM_RATIO - Hitbox.ARROWS_Y_OFFSET + size / 2;
+		for (i => strum in getPlayerStrums().members)
 		{
-			try {
-				hitbox.onButtonDown.remove(onHintPress);
-				hitbox.onButtonUp.remove(onHintRelease);
-			} catch(e:Dynamic) {}
-			remove(hitbox);
-			hitbox = FlxDestroyUtil.destroy(hitbox);
-			hitbox = null;
+			if(strum == null) continue;
+			strum.x = firstCenter + stride * i + (i >= 2 ? shift * 3 : 0) - strum.width / 2;
+			strum.y = centerY - strum.height / 2;
 		}
-		if (camControls != null)
+	}
+
+	function layoutTouchOpponentArrows():Void
+	{
+		var miniScale:Float = Hitbox.getOpponentScale();
+		var centerY:Float = healthBar.y + healthBar.height / 2;
+		for (i => strum in getOpponentStrums().members)
 		{
-			FlxG.cameras.remove(camControls);
-			camControls = FlxDestroyUtil.destroy(camControls);
-			camControls = null;
-		}
-	}
-
-	public function addMobileTouchPad(DPad:String, Action:String):Void
-	{
-		if (touchPad != null) return;
-		try {
-			touchPad = new TouchPad(DPad, Action);
-			add(touchPad);
-		} catch(e:Dynamic) {
-			trace('[PlayState] TouchPad create failed: ' + e);
-			touchPad = null;
-		}
-	}
-
-	public function addMobileTouchPadCamera(defaultDrawTarget:Bool = false):Void
-	{
-		if (touchPad == null) return;
-		tpadCam = new FlxCamera();
-		tpadCam.bgColor.alpha = 0;
-		FlxG.cameras.add(tpadCam, defaultDrawTarget);
-		touchPad.cameras = [tpadCam];
-	}
-
-	public function removeMobileTouchPad():Void
-	{
-		if (touchPad != null)
-		{
-			remove(touchPad);
-			touchPad = FlxDestroyUtil.destroy(touchPad);
-			touchPad = null;
-		}
-		if (tpadCam != null)
-		{
-			FlxG.cameras.remove(tpadCam);
-			tpadCam = FlxDestroyUtil.destroy(tpadCam);
-			tpadCam = null;
-		}
-	}
-
-	/** Map hitbox button -> note key index (P-Slice onHintPress). */
-	private function onHintPress(button:TouchButton):Void
-	{
-		if (button == null || button.IDs == null || button.IDs.length < 1) return;
-		var buttonCode:Int = -1;
-		try {
-			var id0 = Std.string(button.IDs[0]);
-			if (id0.startsWith('HITBOX') && button.IDs.length > 1)
-				buttonCode = mobileInputIdToNoteIndex(button.IDs[1]);
-			else
-				buttonCode = mobileInputIdToNoteIndex(button.IDs[0]);
-		} catch(e:Dynamic) {}
-		if (buttonCode > -1)
-			keyPressed(buttonCode);
-		callOnScripts('onHintPress', [buttonCode]);
-	}
-
-	private function onHintRelease(button:TouchButton):Void
-	{
-		if (button == null || button.IDs == null || button.IDs.length < 1) return;
-		var buttonCode:Int = -1;
-		try {
-			var id0 = Std.string(button.IDs[0]);
-			if (id0.startsWith('HITBOX') && button.IDs.length > 1)
-				buttonCode = mobileInputIdToNoteIndex(button.IDs[1]);
-			else
-				buttonCode = mobileInputIdToNoteIndex(button.IDs[0]);
-		} catch(e:Dynamic) {}
-		if (buttonCode > -1)
-			keyReleased(buttonCode);
-		callOnScripts('onHintRelease', [buttonCode]);
-	}
-
-	function mobileInputIdToNoteIndex(id:Dynamic):Int
-	{
-		var s = Std.string(id).toUpperCase();
-		if (s.indexOf('LEFT') >= 0 || s.indexOf('NOTE_LEFT') >= 0) return 0;
-		if (s.indexOf('DOWN') >= 0 || s.indexOf('NOTE_DOWN') >= 0) return 1;
-		if (s.indexOf('UP') >= 0 || s.indexOf('NOTE_UP') >= 0) return 2;
-		if (s.indexOf('RIGHT') >= 0 || s.indexOf('NOTE_RIGHT') >= 0) return 3;
-		// numeric enums
-		try {
-			var n:Int = Std.int(id);
-			if (n >= 0 && n <= 3) return n;
-		} catch(e:Dynamic) {}
-		return -1;
-	}
-
-	// --- Lua TouchPad helpers (P-Slice) ---
-	public function makeLuaTouchPad(DPadMode:String, ActionMode:String):Void
-	{
-		if (luaTouchPad != null && members.contains(luaTouchPad)) return;
-		try {
-			luaTouchPad = new TouchPad(DPadMode, ActionMode);
-			if (Preferences.data != null && Reflect.hasField(Preferences.data, 'controlsAlpha'))
-				luaTouchPad.alpha = Preferences.data.controlsAlpha;
-		} catch(e:Dynamic) {
-			trace('[PlayState] makeLuaTouchPad failed: ' + e);
-		}
-	}
-
-	public function addLuaTouchPad():Void
-	{
-		if (luaTouchPad == null || members.contains(luaTouchPad)) return;
-		add(luaTouchPad);
-	}
-
-	public function removeLuaTouchPad():Void
-	{
-		if (luaTouchPad != null)
-		{
-			luaTouchPad.kill();
-			remove(luaTouchPad);
-			luaTouchPad = FlxDestroyUtil.destroy(luaTouchPad);
-			luaTouchPad = null;
+			if(strum == null) continue;
+			strum.scale.scale(miniScale);
+			strum.updateHitbox();
+			strum.x = Hitbox.OPPONENT_X_OFFSET + Note.swagWidth * miniScale * i;
+			strum.y = centerY - strum.height / 2;
+			strum.playAnim('static', true);
 		}
 	}
 	#end
@@ -5489,7 +5373,7 @@ class PlayState extends MusicBeatState
 		FlxG.stage.removeEventListener(KeyboardEvent.KEY_DOWN, onKeyPress);
 		FlxG.stage.removeEventListener(KeyboardEvent.KEY_UP, onKeyRelease);
 
-		FlxG.camera.setFilters([]);
+		FlxG.camera.filters = [];
 
 		#if FLX_PITCH FlxG.sound.music.pitch = 1; #end
 		FlxG.animationTimeScale = 1;
@@ -5499,10 +5383,10 @@ class PlayState extends MusicBeatState
 
 		NoteSplash.configs.clear();
 		
-		#if (mobile || TOUCH_CONTROLS_ALLOWED)
-		removeMobileHitbox();
-		removeMobileTouchPad();
-		removeLuaTouchPad();
+		#if mobile
+		hitbox = null;
+		pauseButton = null;
+		Preferences.touchArrows = false;
 		#end
 		instance = null;
 		super.destroy();
@@ -5532,7 +5416,7 @@ class PlayState extends MusicBeatState
 		}
 
 		if (generatedMusic)
-			notes.sort(FlxSort.byY, Preferences.data.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
+			notes.sort(FlxSort.byY, Preferences.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
 
 		iconP1.scale.set(1.2, 1.2);
 		iconP2.scale.set(1.2, 1.2);

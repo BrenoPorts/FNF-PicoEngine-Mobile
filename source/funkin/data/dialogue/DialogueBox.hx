@@ -158,6 +158,9 @@ class DialogueBox extends FlxSpriteGroup
 			{
 				pressedBack = Controls.instance.BACK;
 				pressedAccept = Controls.instance.ACCEPT;
+				#if mobile
+				if(FlxG.state.subState == null && TouchUtil.tapped()) pressedAccept = true;
+				#end
 			}
 		}
 		catch (e:Dynamic) {}

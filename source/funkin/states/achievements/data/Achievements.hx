@@ -170,7 +170,7 @@ class Achievements
 		trace('Completed achievement "$name"');
 		achievementsUnlocked.push(name);
 
-		var time:Int = openfl.Lib.getTimer();
+		var time:Int = Std.int(openfl.Lib.getTimer());
 		if(Math.abs(time - _lastUnlock) >= 100)
 		{
 			FlxG.sound.play(Paths.sound('menus/main_menu/confirm_menu_sound'), 0.5);

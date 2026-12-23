@@ -1,0 +1,84 @@
+name: Mobile Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v2.26.8-mobile.1 (empty uses the version and commit)
+        type: string
+        default: ''
+      title:
+        description: Release title (empty uses the tag)
+        type: string
+        default: ''
+      notes:
+        description: Extra release notes shown above the generated changelog
+        type: string
+        default: ''
+      platforms:
+        description: Platforms to build
+        type: choice
+        options:
+          - all
+          - android
+          - ios
+        default: all
+      prerelease:
+        description: Mark as prerelease
+        type: boolean
+        default: false
+      draft:
+        description: Save as a draft instead of publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/mobile.yml
+    with:
+      platforms: ${{ inputs.platforms }}
+    secrets: inherit
+
+  release:
+    name: Publishing Release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+      TITLE: ${{ inputs.title }}
+      NOTES: ${{ inputs.notes }}
+    steps:
+      - name: Pulling the project file
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: Project.xml
+          sparse-checkout-cone-mode: false
+
+      - name: Downloading builds
+        uses: actions/download-artifact@v8
+        with:
+          pattern: PicoEngine-*
+          path: release
+          merge-multiple: true
+
+      - name: Publishing
+        run: |
+          VERSION=$(grep -oP '<app title="FNF: [^>]*\bversion="\K[^"]+' Project.xml | head -n 1)
+          [ -n "$TAG" ] || TAG="v$VERSION-mobile-${GITHUB_SHA::7}"
+          git check-ref-format "refs/tags/$TAG"
+          [ -n "$TITLE" ] || TITLE="Pico Engine Mobile $TAG"
+          cd release
+          for FILE in PicoEngine*; do mv "$FILE" "${FILE/PicoEngine/PicoEngine-$TAG}"; done
+          sha256sum * > SHA256SUMS.txt
+          FLAGS=()
+          [ "${{ inputs.prerelease }}" = "true" ] && FLAGS+=(--prerelease)
+          [ "${{ inputs.draft }}" = "true" ] && FLAGS+=(--draft)
+          gh release create "$TAG" * --target "$GITHUB_SHA" --title "$TITLE" --notes "$NOTES" --generate-notes "${FLAGS[@]}"

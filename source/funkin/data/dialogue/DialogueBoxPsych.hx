@@ -6,8 +6,8 @@ import haxe.Json;
 import openfl.utils.Assets;
 
 #if sys
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 
 typedef DialogueFile = {
@@ -370,6 +370,10 @@ class DialogueBoxPsych extends FlxSpriteGroup
 			// single bool so equal binds don't advance twice in one frame
 			var accept:Bool = false;
 			try { if (Controls.instance != null && (Controls.instance.ACCEPT || Controls.instance.DIALOGUE_SKIP)) accept = true; } catch (e:Dynamic) {}
+
+			#if mobile
+			if (FlxG.state.subState == null && TouchUtil.tapped()) accept = true;
+			#end
 
 			if ((back || pauseKey) && !pauseJustClosed && !dialogueEnded)
 			{

@@ -285,6 +285,11 @@ class TitleMenuState extends MusicBeatState
 		ngSpr.screenCenter(X);
 		ngSpr.antialiasing = Preferences.data.antialiasing;
 
+		#if mobile
+		for (sprite in [gfDance, logoBl, titleText])
+			if(sprite != null) sprite.x += mobile.ScreenUtil.sideOffset;
+		#end
+
 		if(gfDance != null) add(gfDance);
 		if(logoBl != null) add(logoBl);
 		if(titleText != null) add(titleText);
@@ -349,7 +354,7 @@ class TitleMenuState extends MusicBeatState
 		try
 		{
 			var full:String = Paths.getPath('images/' + key + '.png', IMAGE);
-			if(full != null && sys.FileSystem.exists(full)) return true;
+			if(full != null && FileSystem.exists(full)) return true;
 		}
 		catch(e:Dynamic) {}
 		#end
@@ -448,11 +453,11 @@ class TitleMenuState extends MusicBeatState
 			#if sys
 			try
 			{
-				if(sys.FileSystem.exists(path))
-					return sys.io.File.getContent(path);
+				if(FileSystem.exists(path))
+					return File.getContent(path);
 				var full:String = Paths.getPath(path, TEXT);
-				if(full != null && sys.FileSystem.exists(full))
-					return sys.io.File.getContent(full);
+				if(full != null && FileSystem.exists(full))
+					return File.getContent(full);
 			}
 			catch(e:Dynamic) {}
 			#end
@@ -834,6 +839,9 @@ class TitleMenuState extends MusicBeatState
 			Conductor.songPosition = FlxG.sound.music.time;
 
 		var pressedEnter:Bool = FlxG.keys.justPressed.ENTER || controls.ACCEPT;
+		#if mobile
+		if(TouchUtil.tapped()) pressedEnter = true;
+		#end
 
 		var gamepad:FlxGamepad = FlxG.gamepads.lastActive;
 		if (gamepad != null)

@@ -4,8 +4,8 @@ import openfl.utils.Assets;
 using StringTools;
 
 #if sys
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 
 class LanguageSubState extends MusicBeatSubstate
@@ -175,6 +175,10 @@ class LanguageSubState extends MusicBeatSubstate
 			grpLanguages.add(text);
 		}
 		changeSelected();
+
+		#if mobile
+		addMenuControls();
+		#end
 	}
 
 	override function update(elapsed:Float)
@@ -190,6 +194,10 @@ class LanguageSubState extends MusicBeatSubstate
 			changeSelected(1 * mult);
 		if (FlxG.mouse != null && FlxG.mouse.wheel != 0)
 			changeSelected(FlxG.mouse.wheel * mult);
+
+		#if mobile
+		MobileControls.handleList(this, cast grpLanguages.members, curSelected, (change:Int) -> changeSelected(change));
+		#end
 
 		if (controls.BACK)
 		{

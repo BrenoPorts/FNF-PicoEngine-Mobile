@@ -7,6 +7,10 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		title = Language.getPhrase('gameplay_menu', 'Gameplay Settings');
 		rpcTitle = 'Gameplay Settings Menu'; //for Discord Rich Presence
 
+		#if mobile
+		if(mobile.ExternalInput.connected)
+		{
+		#end
 		//I'd suggest using "Downscroll" as an example for making your own option since it is the simplest here
 		var option:Option = new Option('Enable Downscroll', //Name
 			'If checked,\nNotes Go Down instead of Up, simple enough.', //Description
@@ -19,6 +23,9 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 			'middleScroll',
 			BOOL);
 		addOption(option);
+		#if mobile
+		}
+		#end
 
 		var option:Option = new Option('Opponent Notes',
 			'If unchecked,\nOpponent Notes Get Hidden.',

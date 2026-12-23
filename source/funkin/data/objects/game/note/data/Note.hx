@@ -402,7 +402,7 @@ class Note extends FlxSprite
 		this.inEditor = inEditor;
 		this.moves = false;
 
-		x += (Preferences.data.middleScroll ? PlayState.STRUM_X_MIDDLESCROLL : PlayState.STRUM_X) + 50;
+		x += (Preferences.middleScroll ? PlayState.STRUM_X_MIDDLESCROLL : PlayState.STRUM_X) + 50;
 		// MAKE SURE ITS DEFINITELY OFF SCREEN?
 		y -= 2000;
 		this.strumTime = strumTime;
@@ -434,7 +434,7 @@ class Note extends FlxSprite
 			alpha = 0.6;
 			multAlpha = 0.6;
 			hitsoundDisabled = true;
-			if(Preferences.data.downScroll) flipY = true;
+			if(Preferences.downScroll) flipY = true;
 
 			offsetX += width / 2;
 			copyAngle = false;
@@ -1637,7 +1637,7 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 
 		#if sys
 		var picoImage:String = picoNoteSkinAssetPath(assetPath, 'png');
-		if(picoImage != null && sys.FileSystem.exists(picoImage))
+		if(picoImage != null && FileSystem.exists(picoImage))
 			return true;
 		#end
 
@@ -1645,7 +1645,7 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 		if(Paths.fileExists(key, IMAGE))
 			return true;
 		#if sys
-		if(sys.FileSystem.exists(Paths.getPath(key, IMAGE, null, true)))
+		if(FileSystem.exists(Paths.getPath(key, IMAGE, null, true)))
 			return true;
 		#end
 		return false;
@@ -1666,7 +1666,7 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 
 		#if sys
 		var picoXml:String = picoNoteSkinAssetPath(assetPath, 'xml');
-		if(picoXml != null && sys.FileSystem.exists(picoXml))
+		if(picoXml != null && FileSystem.exists(picoXml))
 			return true;
 		#end
 		return false;
@@ -1678,14 +1678,14 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 			return false;
 
 		#if sys
-		if(key.startsWith('assets/') && sys.FileSystem.exists(key))
+		if(key.startsWith('assets/') && FileSystem.exists(key))
 			return true;
 		#end
 
 		if(Paths.fileExists(key, TEXT))
 			return true;
 		#if sys
-		if(sys.FileSystem.exists(Paths.getPath(key, TEXT, null, true)))
+		if(FileSystem.exists(Paths.getPath(key, TEXT, null, true)))
 			return true;
 		#end
 		return false;
@@ -1695,9 +1695,9 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 	{
 		#if sys
 		var picoImage:String = picoNoteSkinAssetPath(assetPath, 'png');
-		if(picoImage != null && sys.FileSystem.exists(picoImage))
+		if(picoImage != null && FileSystem.exists(picoImage))
 		{
-			var bitmap:BitmapData = BitmapData.fromFile(picoImage);
+			var bitmap:BitmapData = Paths.loadBitmapFile(picoImage);
 			if(bitmap != null)
 				return Paths.cacheBitmap(picoImage, null, bitmap);
 		}
@@ -1712,14 +1712,14 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 
 		#if sys
 		var picoXml:String = picoNoteSkinAssetPath(assetPath, 'xml');
-		if(picoXml != null && sys.FileSystem.exists(picoXml))
+		if(picoXml != null && FileSystem.exists(picoXml))
 		{
 			var graphic:FlxGraphic = getNoteSkinGraphic(assetPath);
 			if(graphic != null)
 			{
 				try
 				{
-					var xmlData:String = sys.io.File.getContent(picoXml);
+					var xmlData:String = File.getContent(picoXml);
 					if(xmlData != null && xmlData.length > 0)
 						return FlxAtlasFrames.fromSparrow(graphic, xmlData);
 				}
@@ -1811,7 +1811,7 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 		#if sys
 		for (p in candidates)
 		{
-			if(p != null && sys.FileSystem.exists(p))
+			if(p != null && FileSystem.exists(p))
 				return p;
 		}
 		#end
@@ -1822,8 +1822,8 @@ public function reloadNote(texture:String = '', postfix:String = '') {
 	static function readNoteSkinText(key:String):String
 	{
 		#if sys
-		if(key != null && key.startsWith('assets/') && sys.FileSystem.exists(key))
-			return sys.io.File.getContent(key);
+		if(key != null && key.startsWith('assets/') && FileSystem.exists(key))
+			return File.getContent(key);
 		#end
 		return Paths.getTextFromFile(key, true);
 	}

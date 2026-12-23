@@ -146,11 +146,38 @@ class GameplayChangersSubState extends MusicBeatSubstate
 
 		changeSelection();
 		reloadCheckboxes();
+
+		#if mobile
+		addMenuControls();
+		#end
 	}
 
 	var nextAccept:Int = 5;
 	var holdTime:Float = 0;
 	var holdValue:Float = 0;
+	#if mobile
+	function handleOptionTouch():Void
+	{
+		var index:Int = MobileControls.tappedOwnerIndex(this, cast grpOptions.members);
+		if(index == -1) index = findTappedChild(cast checkboxGroup.members);
+		if(index == -1) index = findTappedChild(cast grpTexts.members);
+		if(index == -1) return;
+
+		var wasSelected:Bool = index == curSelected;
+		if(!wasSelected) changeSelection(index - curSelected);
+		mobile.Haptics.select();
+
+		if(curOption.type == BOOL) MobileInput.inject('accept');
+		else if(wasSelected) MobileInput.inject('ui_right');
+	}
+
+	function findTappedChild(items:Array<FlxSprite>):Int
+	{
+		var index:Int = MobileControls.tappedOwnerIndex(this, cast items);
+		return index == -1 ? -1 : items[index].ID;
+	}
+	#end
+
 	override function update(elapsed:Float)
 	{
 		if (controls == null)
@@ -158,6 +185,10 @@ class GameplayChangersSubState extends MusicBeatSubstate
 			super.update(elapsed);
 			return;
 		}
+
+		#if mobile
+		handleOptionTouch();
+		#end
 
 		if (controls.UI_UP_P)
 			changeSelection(-1);

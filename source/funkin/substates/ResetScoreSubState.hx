@@ -107,6 +107,10 @@ class ResetScoreSubState extends MusicBeatSubstate
 				if (letter != null) letter.color = FlxColor.RED;
 		}
 		updateOptions();
+
+		#if mobile
+		addBackButton();
+		#end
 	}
 
 	override function update(elapsed:Float)
@@ -128,6 +132,10 @@ class ResetScoreSubState extends MusicBeatSubstate
 			super.update(elapsed);
 			return;
 		}
+
+		#if mobile
+		MobileControls.handleChoice(this, onYes, yesText, noText);
+		#end
 
 		if (controls.UI_LEFT_P || controls.UI_RIGHT_P)
 		{

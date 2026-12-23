@@ -94,6 +94,8 @@ import flixel.input.gamepad.FlxGamepadInputID;
 	public var discordRPC:Bool = true;
 	public var loadingScreen:Bool = true;
 	public var language:String = 'en-US';
+	public var hapticsMode:String = 'All';
+	public var hapticsIntensity:Float = 1;
 }
 
 class Preferences
@@ -101,6 +103,15 @@ class Preferences
 	public static var data:SaveVariables = {};
 	public static var defaultData:SaveVariables = {};
 	static final FPS_DISPLAY_VALUES:Array<String> = ['Disabled', 'FPS Only', 'FPS and Memory', 'Everything'];
+
+	public static var touchArrows:Bool = false;
+	public static var downScroll(get, never):Bool;
+	static function get_downScroll():Bool
+		return touchArrows || data.downScroll;
+
+	public static var middleScroll(get, never):Bool;
+	static function get_middleScroll():Bool
+		return !touchArrows && data.middleScroll;
 
 	public static var isLowQuality(get, never):Bool;
 	static function get_isLowQuality():Bool

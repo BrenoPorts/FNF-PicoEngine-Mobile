@@ -88,8 +88,15 @@ class CreditsMenuState extends MusicBeatState
 		add(pageText);
 
 		intendedColor = bg.color;
+		#if mobile
+		descText.screenCenter(X);
+		#end
 		changePage(0, false);
 		super.create();
+
+		#if mobile
+		addMenuControls();
+		#end
 	}
 
 	var quitting:Bool = false;
@@ -110,6 +117,18 @@ class CreditsMenuState extends MusicBeatState
 					changePage(-1);
 					holdTime = 0;
 				}
+				#if mobile
+				if(controls.UI_LEFT_P)
+				{
+					changePage(-1);
+					holdTime = 0;
+				}
+				else if(controls.UI_RIGHT_P)
+				{
+					changePage(1);
+					holdTime = 0;
+				}
+				#end
 				if(FlxG.keys.justPressed.E)
 				{
 					changePage(1);
@@ -135,6 +154,15 @@ class CreditsMenuState extends MusicBeatState
 					changeSelection(shiftMult);
 					holdTime = 0;
 				}
+
+				#if mobile
+				MobileControls.handleList(this, cast grpOptions.members, curSelected, function(change:Int)
+				{
+					if(unselectableCheck(curSelected + change)) return;
+					changeSelection(change);
+					holdTime = 0;
+				});
+				#end
 
 				if(controls.UI_DOWN || controls.UI_UP)
 				{
@@ -312,7 +340,7 @@ class CreditsMenuState extends MusicBeatState
 	function updatePageText()
 	{
 		if(pageText != null)
-			pageText.text = creditsPages.length > 1 ? 'PAGE (${curPage + 1}/${creditsPages.length}) Q/E' : '';
+			pageText.text = creditsPages.length > 1 ? 'PAGE (${curPage + 1}/${creditsPages.length}) ' + #if mobile 'SWIPE' #else 'Q/E' #end : '';
 	}
 
 	function getSelectedLink():String

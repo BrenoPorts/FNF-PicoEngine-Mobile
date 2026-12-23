@@ -97,7 +97,7 @@ class Controls
 		var result:Bool = (keys != null && keys.length > 0 && FlxG.keys.anyJustPressed(keys) == true);
 		if (result) controllerMode = false;
 
-		return result || _myGamepadJustPressed(gamepadBinds != null ? gamepadBinds.get(key) : null);
+		return result || _myGamepadJustPressed(gamepadBinds != null ? gamepadBinds.get(key) : null) #if mobile || MobileInput.check(key, JUST_PRESSED) #end;
 	}
 
 	public function pressed(key:String):Bool
@@ -107,7 +107,7 @@ class Controls
 		var result:Bool = (keys != null && keys.length > 0 && FlxG.keys.anyPressed(keys) == true);
 		if (result) controllerMode = false;
 
-		return result || _myGamepadPressed(gamepadBinds != null ? gamepadBinds.get(key) : null);
+		return result || _myGamepadPressed(gamepadBinds != null ? gamepadBinds.get(key) : null) #if mobile || MobileInput.check(key, PRESSED) #end;
 	}
 
 	public function justReleased(key:String):Bool
@@ -117,7 +117,7 @@ class Controls
 		var result:Bool = (keys != null && keys.length > 0 && FlxG.keys.anyJustReleased(keys) == true);
 		if (result) controllerMode = false;
 
-		return result || _myGamepadJustReleased(gamepadBinds != null ? gamepadBinds.get(key) : null);
+		return result || _myGamepadJustReleased(gamepadBinds != null ? gamepadBinds.get(key) : null) #if mobile || MobileInput.check(key, JUST_RELEASED) #end;
 	}
 
 	public var controllerMode:Bool = false;

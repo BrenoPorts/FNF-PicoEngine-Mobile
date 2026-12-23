@@ -2814,8 +2814,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			var folder:String = Paths.formatToSongPath(PlayState.SONG != null && PlayState.SONG.song != null ? PlayState.SONG.song : Song.loadedSongName);
 			for (dir in ['assets/songs/$folder/audio', 'mods/songs/$folder/audio'])
 			{
-				if(sys.FileSystem.exists(dir) && sys.FileSystem.isDirectory(dir))
-					for (f in sys.FileSystem.readDirectory(dir))
+				if(FileSystem.exists(dir) && FileSystem.isDirectory(dir))
+					for (f in FileSystem.readDirectory(dir))
 						if(f.endsWith('.' + Paths.SOUND_EXT))
 							out.push(f.substr(0, f.length - Paths.SOUND_EXT.length - 1));
 			}
@@ -5113,7 +5113,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			#if MODS_ALLOWED
 			try
 			{
-				if(sys.FileSystem.exists(path)) text = sys.io.File.getContent(path);
+				if(FileSystem.exists(path)) text = File.getContent(path);
 			}
 			catch(e:Dynamic) {}
 			#end

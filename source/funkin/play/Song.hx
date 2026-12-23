@@ -11,8 +11,8 @@ import haxe.Json;
 import lime.utils.Assets;
 
 #if sys
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 using StringTools;
 
@@ -197,16 +197,16 @@ class Song
 	static function addPicoCustomNoteStylesToList(list:Array<String>)
 	{
 		var picoCustomNotes:String = Paths.getPicoFunkinFolder(picoCustomNotesPath);
-		if(sys.FileSystem.exists(picoCustomNotes))
+		if(FileSystem.exists(picoCustomNotes))
 		{
 			var listedStyles:Array<String> = [];
 			var picoListPath:String = Paths.getPicoFunkinFolder('$picoCustomNotesPath/list.txt');
-			if(sys.FileSystem.exists(picoListPath))
+			if(FileSystem.exists(picoListPath))
 			{
-				for (style in sys.io.File.getContent(picoListPath).split('\n'))
+				for (style in File.getContent(picoListPath).split('\n'))
 				{
 					style = style.trim();
-					if(style.length > 0 && sys.FileSystem.exists(Paths.getPicoFunkinFolder('$picoCustomNotesPath/$style.json')))
+					if(style.length > 0 && FileSystem.exists(Paths.getPicoFunkinFolder('$picoCustomNotesPath/$style.json')))
 					{
 						addNoteStyleToList(list, style);
 						listedStyles.push(style);
@@ -214,7 +214,7 @@ class Song
 				}
 			}
 
-			for (file in sys.FileSystem.readDirectory(picoCustomNotes))
+			for (file in FileSystem.readDirectory(picoCustomNotes))
 			{
 				if(file.endsWith('.json'))
 				{

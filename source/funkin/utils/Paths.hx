@@ -4,8 +4,8 @@ package funkin.utils;
 import funkin.modding.Mods;
 #end
 #if sys
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 using StringTools;
 
@@ -66,6 +66,9 @@ class Paths
 			var bitmap:BitmapData = OpenFlAssets.getBitmapData(fullPath);
 			if(bitmap == null) return false;
 			var graph:FlxGraphic = FlxGraphic.fromBitmapData(bitmap, false, key);
+			#if mobile
+			flixel.graphics.tile.TextureScale.applyFromManifest(graph, fullPath);
+			#end
 			graph.persist = true;
 			graph.destroyOnNoUse = false;
 			currentTrackedAssets.set(key, graph);
@@ -228,6 +231,9 @@ class Paths
 		// free some gpu memory
 		if (graphic != null && graphic.bitmap != null && graphic.bitmap.__texture != null)
 			graphic.bitmap.__texture.dispose();
+		#if mobile
+		flixel.graphics.tile.TextureScale.remove(graphic);
+		#end
 		FlxG.bitmap.remove(graphic);
 	}
 
@@ -328,7 +334,37 @@ class Paths
 			if (OpenFlAssets.exists(levelPath, type))
 				return levelPath;
 		}
-		return getSharedPath(file);
+		return resolveMovedAsset(file, type);
+	}
+
+	static final movedAssets:Array<Array<String>> = [
+		['images/storymenu/', 'images/menus/storymode_menu/', 'images/menus/story_mode_menu/'],
+		['images/storyMode/', 'images/menus/storymode_menu/', 'images/menus/story_mode_menu/'],
+		['images/menus/storymode_menu/', 'images/menus/story_mode_menu/'],
+		['images/menus/backgrounds/', 'images/menus/'],
+		['images/menus/mods/', 'images/menus/mods_menu/'],
+		['images/modsMenuButtons', 'images/menus/mods_menu/modsMenuButtons'],
+		['sounds/hitsound', 'sounds/menus/options_menu/hitsound'],
+		['sounds/clickText', 'sounds/dialogue/default/clickText'],
+		['sounds/dialogue.', 'sounds/dialogue/default/dialogue.'],
+		['sounds/dialogueClose', 'sounds/dialogue/default/dialogueClose'],
+		['sounds/ANGRY', 'sounds/dialogue/pixel/ANGRY']
+	];
+
+	static function resolveMovedAsset(file:String, type:AssetType):String
+	{
+		var path:String = getSharedPath(file);
+		for (entry in movedAssets)
+		{
+			if (!file.startsWith(entry[0])) continue;
+			if (OpenFlAssets.exists(path, type)) return path;
+			for (i in 1...entry.length)
+			{
+				var moved:String = getSharedPath(entry[i] + file.substr(entry[0].length));
+				if (OpenFlAssets.exists(moved, type)) return moved;
+			}
+		}
+		return path;
 	}
 
 	inline static public function getFolderPath(file:String, folder = "shared")
@@ -617,6 +653,26 @@ class Paths
 		return cacheBitmap(key, parentFolder, bitmap, allowGPU);
 	}
 
+	public static function loadBitmapFile(file:String):BitmapData
+	{
+		#if mobile
+		if (!sys.FileSystem.exists(file)) return OpenFlAssets.getBitmapData(file, false);
+		return BitmapData.fromFile(FileSystem.nativePath(file));
+		#else
+		return BitmapData.fromFile(file);
+		#end
+	}
+
+	public static function loadSoundFile(file:String):Sound
+	{
+		#if mobile
+		if (!sys.FileSystem.exists(file)) return OpenFlAssets.getSound(file, false);
+		return Sound.fromFile(FileSystem.nativePath(file));
+		#else
+		return Sound.fromFile(file);
+		#end
+	}
+
 	public static function cacheBitmap(key:String, ?parentFolder:String = null, ?bitmap:BitmapData, ?allowGPU:Bool = true):FlxGraphic
 	{
 		if (bitmap == null)
@@ -624,7 +680,7 @@ class Paths
 			var file:String = getPath(key, IMAGE, parentFolder, true);
 			#if MODS_ALLOWED
 			if (FileSystem.exists(file))
-				bitmap = BitmapData.fromFile(file);
+				bitmap = loadBitmapFile(file);
 			else #end if (OpenFlAssets.exists(file, IMAGE))
 				bitmap = OpenFlAssets.getBitmapData(file);
 
@@ -651,6 +707,9 @@ class Paths
 		}
 
 		var graph:FlxGraphic = FlxGraphic.fromBitmapData(bitmap, false, key);
+		#if mobile
+		flixel.graphics.tile.TextureScale.applyFromManifest(graph, key.startsWith('assets/') ? key : getPath(key, IMAGE, parentFolder, true));
+		#end
 		graph.persist = true;
 		graph.destroyOnNoUse = false;
 
@@ -674,7 +733,7 @@ class Paths
 		var folderKey:String = Language.getFileTranslation('fonts/$key');
 		#if MODS_ALLOWED
 		var file:String = modFolders(folderKey);
-		if(FileSystem.exists(file)) return file;
+		if(FileSystem.exists(file)) return #if mobile FileSystem.nativePath(file) #else file #end;
 		#end
 		return 'assets/$folderKey';
 	}
@@ -824,7 +883,7 @@ class Paths
 		{
 			#if sys
 			if(FileSystem.exists(file))
-				currentTrackedSounds.set(file, Sound.fromFile(file));
+				currentTrackedSounds.set(file, loadSoundFile(file));
 			else if(OpenFlAssets.exists(file, SOUND))
 				currentTrackedSounds.set(file, OpenFlAssets.getSound(file));
 			#else

@@ -105,6 +105,9 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 			noSongsText.screenCenter(Y);
 			add(noSongsText);
 			super.create();
+			#if mobile
+			addBackButton();
+			#end
 			return;
 		}
 
@@ -151,11 +154,16 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 		intendedColor = bg.color;
 
 		// Same footer as FreeplayMenuState
-		bottomBG = new FlxSprite(0, FlxG.height - 26).makeGraphic(FlxG.width, 26, 0xFF000000);
+		var bottomHeight:Int = #if mobile 44 #else 26 #end;
+		bottomBG = new FlxSprite(0, FlxG.height - bottomHeight).makeGraphic(FlxG.width, bottomHeight, 0xFF000000);
 		bottomBG.alpha = 0.6;
 		add(bottomBG);
+		#if mobile
+		var leText:String = Language.getPhrase("freeplay_extra_tip_mobile", "Tap a song to select it and tap again to play / Swipe left or right to change the difficulty");
+		#else
 		var leText:String = Language.getPhrase("freeplay_tip", "Press SPACE to listen to the Song / CTRL+LEFT/RIGHT to change Mod Directory / Press CTRL to open Gameplay Changers / Press RESET to Reset Score.");
-		bottomText = new FlxText(bottomBG.x, bottomBG.y + 4, FlxG.width, leText, 16);
+		#end
+		bottomText = new FlxText(bottomBG.x, bottomBG.y + (bottomHeight - 18) / 2, FlxG.width, leText, 16);
 		bottomText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, CENTER);
 		bottomText.scrollFactor.set();
 		add(bottomText);
@@ -163,6 +171,11 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 		changeSelection(0, false);
 		updateTexts();
 		super.create();
+
+		#if mobile
+		addMenuControls();
+		backButton.y -= 44;
+		#end
 	}
 
 	override function update(elapsed:Float)
@@ -227,6 +240,14 @@ class FreeplayExtraSongsMenuState extends MusicBeatState
 				if (holdTime > 0.5 && checkNewHold - checkLastHold > 0)
 					changeSelection((checkNewHold - checkLastHold) * (controls.UI_UP ? -shiftMult : shiftMult));
 			}
+
+			#if mobile
+			MobileControls.handleList(this, cast grpSongs.members, curSelected, function(change:Int)
+			{
+				changeSelection(change);
+				holdTime = 0;
+			});
+			#end
 
 			if (FlxG.mouse.wheel != 0)
 			{

@@ -203,6 +203,10 @@ class PauseMenuState extends MusicBeatSubstate
 		startPauseScripts();
 
 		super.create();
+
+		#if mobile
+		enableSwipe();
+		#end
 	}
 
 	function buildPauseMenuItems():Array<String>
@@ -418,6 +422,9 @@ class PauseMenuState extends MusicBeatSubstate
 		{
 			changeSelection(1);
 		}
+		#if mobile
+		MobileControls.handleList(this, cast grpMenuShit.members, curSelected, (change:Int) -> changeSelection(change));
+		#end
 
 		var daSelected:String = menuItems[curSelected];
 		switch (daSelected)

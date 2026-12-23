@@ -45,11 +45,13 @@ class PicoEngineOptionsSubState extends BaseOptionsMenu
 			BOOL);
 		addOption(option);
 
+		#if !mobile
 		var option:Option = new Option('Enable Developer Mode',
 			'If Unchecked,\nIt will no longer be possible to use editors within the engine.',
 			'useDevMode',
 			BOOL);
 		addOption(option);
+		#end
 		super();
 	}
 }

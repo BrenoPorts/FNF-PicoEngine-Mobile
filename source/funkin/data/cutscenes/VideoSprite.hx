@@ -47,7 +47,7 @@ class VideoSprite extends FlxSpriteGroup
 		scrollFactor.set();
 
 		if (FlxG.cameras != null && FlxG.cameras.list != null && FlxG.cameras.list.length > 0)
-			cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
+			cameras = [#if mobile PlayState.instance != null && PlayState.instance.camOther != null ? PlayState.instance.camOther : #end FlxG.cameras.list[FlxG.cameras.list.length - 1]];
 
 		waiting = isWaiting;
 		if (!waiting)
@@ -84,7 +84,7 @@ class VideoSprite extends FlxSpriteGroup
 			videoSprite.bitmap.onFormatSetup.add(function()
 			{
 				if (videoSprite == null) return;
-				videoSprite.setGraphicSize(FlxG.initialWidth);
+				videoSprite.setGraphicSize(#if mobile 0, FlxG.initialHeight #else FlxG.initialWidth #end);
 				videoSprite.updateHitbox();
 				videoSprite.screenCenter();
 			});
@@ -96,7 +96,7 @@ class VideoSprite extends FlxSpriteGroup
 			videoSprite.bitmap.onTextureSetup.add(function()
 			{
 				if (videoSprite == null) return;
-				videoSprite.setGraphicSize(FlxG.initialWidth);
+				videoSprite.setGraphicSize(#if mobile 0, FlxG.initialHeight #else FlxG.initialWidth #end);
 				videoSprite.updateHitbox();
 				videoSprite.screenCenter();
 			});

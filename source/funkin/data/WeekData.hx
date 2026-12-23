@@ -7,8 +7,8 @@ import funkin.play.data.Difficulty;
 using StringTools;
 
 #if MODS_ALLOWED
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 
 /**

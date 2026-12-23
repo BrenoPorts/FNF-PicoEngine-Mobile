@@ -12,7 +12,9 @@ import funkin.utils.engines.psych.PsychJsonPrinter;
 
 import flixel.graphics.FlxGraphic;
 import flixel.util.FlxDestroyUtil;
+#if !mobile
 import flixel.system.debug.interaction.tools.Pointer.GraphicCursorCross;
+#end
 
 import openfl.net.FileReference;
 import openfl.events.Event;
@@ -114,7 +116,11 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		animsTxt.cameras = [camHUD];
 		addCharacter();
 
+		#if mobile
+		cameraFollowPointer = new FlxSprite().makeGraphic(11, 11, FlxColor.WHITE);
+		#else
 		cameraFollowPointer = new FlxSprite().loadGraphic(FlxGraphic.fromClass(GraphicCursorCross));
+		#end
 		cameraFollowPointer.setGraphicSize(40, 40);
 		cameraFollowPointer.updateHitbox();
 
@@ -894,9 +900,9 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		try
 		{
 			var listPath:String = Paths.getPicoFunkinFolder('game/custom-notes/list.txt');
-			if(listPath != null && sys.FileSystem.exists(listPath))
+			if(listPath != null && FileSystem.exists(listPath))
 			{
-				var content:String = sys.io.File.getContent(listPath);
+				var content:String = File.getContent(listPath);
 				if(content != null)
 				{
 					for (line in content.split('\n'))
@@ -912,9 +918,9 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 			}
 
 			var dataDir:String = Paths.getPicoFunkinFolder('game/custom-notes/data');
-			if(dataDir != null && sys.FileSystem.exists(dataDir) && sys.FileSystem.isDirectory(dataDir))
+			if(dataDir != null && FileSystem.exists(dataDir) && FileSystem.isDirectory(dataDir))
 			{
-				for (file in sys.FileSystem.readDirectory(dataDir))
+				for (file in FileSystem.readDirectory(dataDir))
 				{
 					if(file == null) continue;
 					var lower:String = file.toLowerCase();

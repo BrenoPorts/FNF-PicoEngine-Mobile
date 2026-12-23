@@ -184,6 +184,10 @@ class GameOverState extends MusicBeatSubstate
 		}
 
 		super.create();
+
+		#if mobile
+		addBackButton();
+		#end
 	}
 
 	override function update(elapsed:Float)
@@ -207,6 +211,9 @@ class GameOverState extends MusicBeatSubstate
 
 		if(!isEnding)
 		{
+			#if mobile
+			MobileControls.handleTap(this);
+			#end
 			if (controls.ACCEPT)
 			{
 				endBullshit();

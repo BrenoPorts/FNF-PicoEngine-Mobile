@@ -122,6 +122,11 @@ class FreeplayMenuState extends MusicBeatState
 			createSelectMenu();
 		}
 		super.create();
+
+		#if mobile
+		addMenuControls();
+		backButton.y -= 44;
+		#end
 	}
 
 	function createSelectMenu():Void
@@ -411,14 +416,19 @@ class FreeplayMenuState extends MusicBeatState
 		lerpSelected = curSelected;
 
 		curDifficulty = Math.round(Math.max(0, Difficulty.defaultList.indexOf(lastDifficultyName)));
-		bottomBG = new FlxSprite(0, FlxG.height - 26).makeGraphic(FlxG.width, 26, 0xFF000000);
+		var bottomHeight:Int = #if mobile 44 #else 26 #end;
+		bottomBG = new FlxSprite(0, FlxG.height - bottomHeight).makeGraphic(FlxG.width, bottomHeight, 0xFF000000);
 		bottomBG.alpha = 0.6;
 		add(bottomBG);
 
+		#if mobile
+		var leText:String = Language.getPhrase("freeplay_tip_mobile", "Tap a song to select it and tap again to play / Swipe left or right to change the difficulty / Tap here to open the Gameplay Changers");
+		#else
 		var leText:String = Language.getPhrase("freeplay_tip", "Press SPACE to listen to the Song / CTRL+LEFT/RIGHT to change Mod Directory / Press CTRL to open Gameplay Changers / Press RESET to Reset Score.");
+		#end
 		bottomString = leText;
 		var size:Int = 16;
-		bottomText = new FlxText(bottomBG.x, bottomBG.y + 4, FlxG.width, leText, size);
+		bottomText = new FlxText(bottomBG.x, bottomBG.y + (bottomHeight - 18) / 2, FlxG.width, leText, size);
 		bottomText.setFormat(Paths.font("vcr.ttf"), size, FlxColor.WHITE, CENTER);
 		bottomText.scrollFactor.set();
 		add(bottomText);
@@ -532,6 +542,9 @@ class FreeplayMenuState extends MusicBeatState
 		{
 			if (controls.UI_UP_P) changeSelectItem(-1);
 			if (controls.UI_DOWN_P) changeSelectItem(1);
+			#if mobile
+			MobileControls.handleList(this, cast menuItems.members, selectCurSelected, (change:Int) -> changeSelectItem(change));
+			#end
 			if (controls.BACK)
 			{
 				FlxG.sound.play(Paths.sound('menus/main_menu/cancel_menu_sound'));
@@ -604,6 +617,14 @@ class FreeplayMenuState extends MusicBeatState
 						changeSelection((checkNewHold - checkLastHold) * (controls.UI_UP ? -shiftMult : shiftMult));
 				}
 
+				#if mobile
+				MobileControls.handleList(this, cast grpSongs.members, curSelected, function(change:Int)
+				{
+					changeSelection(change);
+					holdTime = 0;
+				});
+				#end
+
 				if(FlxG.mouse.wheel != 0)
 				{
 					FlxG.sound.play(Paths.sound('menus/main_menu/scroll_menu_sound'), 0.2);
@@ -635,6 +656,21 @@ class FreeplayMenuState extends MusicBeatState
 					_updateSongLastDifficulty();
 				}
 			}
+			#if mobile
+			if(this == MobileInput.topState())
+			{
+				var camera:FlxCamera = TouchUtil.getStateCamera(this);
+				if(TouchUtil.tapped(scoreBG, camera))
+					changeVariation(1);
+				else if(modDirectoryBG != null && modDirectoryBG.visible && TouchUtil.tapped(modDirectoryBG, camera))
+					changeModDirectory(1);
+				else if(TouchUtil.tapped(bottomBG, camera))
+				{
+					persistentUpdate = false;
+					openSubState(new GameplayChangersSubState());
+				}
+			}
+			#end
 			if (FlxG.keys.justPressed.Q)
 				changeVariation(-1);
 			if (FlxG.keys.justPressed.E)

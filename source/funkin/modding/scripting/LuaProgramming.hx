@@ -44,8 +44,8 @@ import flixel.input.keyboard.FlxKey;
 import flixel.input.gamepad.FlxGamepadInputID;
 import haxe.Json;
 #if sys
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 using StringTools;
 
@@ -68,6 +68,9 @@ class LuaProgramming
 	{
 		lua = LuaL.newstate();
 		LuaL.openlibs(lua);
+		#if mobile
+		mobile.native.LuaSource.init();
+		#end
 
 		//trace('Lua version: ' + Lua.version());
 		//trace("LuaJIT version: " + Lua.versionJIT());
@@ -195,8 +198,8 @@ class LuaProgramming
 
 		// Other settings
 		var prefs = Preferences.data;
-		set('downscroll', prefs != null ? prefs.downScroll : false);
-		set('middlescroll', prefs != null ? prefs.middleScroll : false);
+		set('downscroll', Preferences.downScroll);
+		set('middlescroll', Preferences.middleScroll);
 		set('framerate', prefs != null ? prefs.framerate : 60);
 		set('ghostTapping', prefs != null ? prefs.ghostTapping : true);
 		set('hideHud', prefs != null ? prefs.hideHud : false);
@@ -1618,6 +1621,11 @@ class LuaProgramming
 		try{
 			var isString:Bool = !FileSystem.exists(scriptName);
 			var result:Dynamic = null;
+			#if mobile
+			if(!isString && !sys.FileSystem.exists(scriptName))
+				result = LuaL.dostring(lua, File.getContent(scriptName));
+			else
+			#end
 			if(!isString)
 				result = LuaL.dofile(lua, scriptName);
 			else

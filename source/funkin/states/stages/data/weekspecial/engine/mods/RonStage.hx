@@ -60,7 +60,7 @@ class RonStage extends BaseStage
 			rainShader = new RainShader();
 			rainShader.scale = FlxG.height / 200;
 			rainShader.intensity = 0.2;
-			FlxG.camera.setFilters([new openfl.filters.ShaderFilter(rainShader)]);
+			FlxG.camera.filters = [new openfl.filters.ShaderFilter(rainShader)];
 		}
     }
 

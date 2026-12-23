@@ -336,7 +336,6 @@ class StageWeekEnd1 extends BaseStage
 				rainShaderEndIntensity = 0.4;
 		}
 		rainShader.intensity = rainShaderStartIntensity;
-		FlxG.camera.setFilters([new ShaderFilter(rainShader)]);
 		FlxG.camera.filters = [new ShaderFilter(rainShader)];
 	}
 
@@ -369,7 +368,6 @@ class StageWeekEnd1 extends BaseStage
 	var car2Interruptable:Bool = true;
 	override function gameOverStart(SubState:GameOverState)
 	{
-		FlxG.camera.setFilters([]);
 		FlxG.camera.filters = [];
 	}
 	override function beatHit()

@@ -8,25 +8,37 @@ class OptionsMenuState extends MusicBeatState
 	public static var onPlayState:Bool = false;
 
 	var options:Array<String> = [
+		#if mobile 'Mobile Options', #end
 		'Note Colors',
 		'Controls',
 		'Adjust Delay and Combo',
 		'Graphics',
 		'Visuals',
-		'Gameplay',
-		'Chart Editor Options'
+		'Gameplay'
+		#if !mobile , 'Chart Editor Options' #end
 		#if PICO_ALLOWED , 'Pico Engine Options' #end
 		#if VSLICE_ALLOWED , 'V-Slice Options' #end
 		#if TRANSLATIONS_ALLOWED , 'Language Options' #end
 		#if MODS_ALLOWED , 'Mods Menu' #end
+		#if android , 'Open Data Folder' #end
 	];
 
 	function openSelectedSubstate(label:String)
 	{
+		#if android
+		if(label == 'Open Data Folder')
+		{
+			StorageUtil.openDataFolder();
+			return;
+		}
+		#end
 		if(label != 'Adjust Delay and Combo' && funnyCam != null)
 			funnyCam.visible = persistentUpdate = false;
 		switch(label)
 		{
+			#if mobile
+			case 'Mobile Options': openSubState(new funkin.states.options.data.MobileOptionsSubState());
+			#end
 			case 'Note Colors': openSubState(new funkin.states.options.data.NotesColorSubState());
 			case 'Controls': openSubState(new funkin.states.options.data.ControlsSubState());
 			case 'Graphics': openSubState(new funkin.states.options.data.GraphicsSettingsSubState());
@@ -75,6 +87,10 @@ class OptionsMenuState extends MusicBeatState
 		grpOptions = new FlxTypedGroup<Alphabet>();
 		add(grpOptions);
 
+		#if mobile
+		if(!mobile.ExternalInput.connected) options.remove('Controls');
+		#end
+
 		for (num => option in options)
 		{
 			var optionText:Alphabet = new Alphabet(0, 0, Language.getPhrase('options_$option', option), true);
@@ -98,6 +114,10 @@ class OptionsMenuState extends MusicBeatState
 		Preferences.saveSettings();
 		try FlxG.sound.playMusic(Paths.music('menus/options_menu/option-song')) catch(e:Dynamic) {}
 		super.create();
+
+		#if mobile
+		addMenuControls();
+		#end
 	}
 
 	override function closeSubState()
@@ -114,6 +134,10 @@ class OptionsMenuState extends MusicBeatState
 		var lerpVal:Float = Math.max(0, Math.min(1, elapsed * 7.5));
 		if(camFollowPos != null && camFollow != null)
 			camFollowPos.setPosition(635, FlxMath.lerp(camFollowPos.y, camFollow.y, lerpVal));
+
+		#if mobile
+		MobileControls.handleList(this, cast grpOptions.members, curSelected, (change:Int) -> changeSelection(change));
+		#end
 
 		if (controls.UI_UP_P)
 			changeSelection(-1);

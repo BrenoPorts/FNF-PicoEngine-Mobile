@@ -426,8 +426,8 @@ class SongMeta
 		try
 		{
 			var full:String = Paths.modFolders(path);
-			if(full != null && sys.FileSystem.exists(full))
-				return sys.io.File.getContent(full);
+			if(full != null && FileSystem.exists(full))
+				return File.getContent(full);
 		}
 		catch(e:Dynamic) {}
 		#end
@@ -443,8 +443,8 @@ class SongMeta
 		#if MODS_ALLOWED
 		try
 		{
-			if(sys.FileSystem.exists(path))
-				return sys.io.File.getContent(path);
+			if(FileSystem.exists(path))
+				return File.getContent(path);
 		}
 		catch(e:Dynamic) {}
 		#end

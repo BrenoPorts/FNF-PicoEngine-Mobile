@@ -1,3 +1,4 @@
+#if !macro
 #if DISCORD_ALLOWED
 import funkin.utils.api.DiscordAPI;
 #end
@@ -14,6 +15,10 @@ import funkin.states.achievements.data.Achievements;
 #if sys
 import sys.*;
 import sys.io.*;
+#if mobile
+import mobile.io.FileSystem;
+import mobile.io.File;
+#end
 #elseif js
 import js.html.*;
 #end
@@ -49,6 +54,13 @@ import funkin.modding.ModsMenuState;
 
 #if MODS_ALLOWED
 import funkin.modding.Mods;
+#end
+
+#if mobile
+import mobile.MobileInput;
+import mobile.MobileControls;
+import mobile.TouchUtil;
+import mobile.StorageUtil;
 #end
 
 #if LUA_ALLOWED
@@ -113,3 +125,4 @@ import haxe.io.Bytes;
 import openfl.media.Sound;
 import lime.utils.Assets;
 using StringTools;
+#end

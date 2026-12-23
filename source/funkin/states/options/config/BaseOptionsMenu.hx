@@ -102,8 +102,15 @@ class BaseOptionsMenu extends MusicBeatSubstate
 			updateTextFrom(optionsArray[i]);
 		}
 
+		#if mobile
+		descText.screenCenter(X);
+		#end
 		changeSelection();
 		reloadCheckboxes();
+
+		#if mobile
+		addMenuControls();
+		#end
 	}
 
 	public function addOption(option:Option) {
@@ -121,6 +128,29 @@ class BaseOptionsMenu extends MusicBeatSubstate
 	var bindingBlack:FlxSprite;
 	var bindingText:Alphabet;
 	var bindingText2:Alphabet;
+	#if mobile
+	function handleOptionTouch():Void
+	{
+		var index:Int = MobileControls.tappedOwnerIndex(this, cast grpOptions.members);
+		if(index == -1) index = findTappedChild(cast checkboxGroup.members);
+		if(index == -1) index = findTappedChild(cast grpTexts.members);
+		if(index == -1) return;
+
+		var wasSelected:Bool = index == curSelected;
+		if(!wasSelected) changeSelection(index - curSelected);
+		mobile.Haptics.select();
+
+		if(curOption.type == BOOL) MobileInput.inject('accept');
+		else if(wasSelected) MobileInput.inject('ui_right');
+	}
+
+	function findTappedChild(items:Array<FlxSprite>):Int
+	{
+		var index:Int = MobileControls.tappedOwnerIndex(this, cast items);
+		return index == -1 ? -1 : items[index].ID;
+	}
+	#end
+
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
@@ -130,6 +160,10 @@ class BaseOptionsMenu extends MusicBeatSubstate
 			bindingKeyUpdate(elapsed);
 			return;
 		}
+
+		#if mobile
+		handleOptionTouch();
+		#end
 
 		if (controls.UI_UP_P)
 		{

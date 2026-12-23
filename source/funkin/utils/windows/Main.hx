@@ -44,8 +44,8 @@ import lime.graphics.Image;
 import openfl.events.UncaughtErrorEvent;
 import haxe.CallStack;
 #if sys
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 #end
 
@@ -67,7 +67,7 @@ class Main extends Sprite
 	public static final game = {
 		width: 1280, // WINDOW width
 		height: 720, // WINDOW height
-		initialState: TitleMenuState, // initial game state
+		initialState: #if mobile mobile.InitState #else TitleMenuState #end, // initial game state
 		framerate: 60, // default framerate
 		skipSplash: true, // if the default flixel splash screen should be skipped
 		startFullscreen: false // if the game should start at fullscreen mode
@@ -86,10 +86,10 @@ class Main extends Sprite
 		try Native.fixScaling() catch (e:Dynamic) {}
 		#end
 	
-		#if android
-		Sys.setCwd(Path.addTrailingSlash(lime.system.System.applicationStorageDirectory));
-		#elseif ios
-		Sys.setCwd(lime.system.System.applicationStorageDirectory);
+		#if mobile
+		StorageUtil.init();
+		mobile.LogHandler.init();
+		mobile.CrashHandler.init();
 		#end
 
 		#if VIDEOS_ALLOWED
@@ -240,6 +240,34 @@ class Main extends Sprite
 				resetSpriteCache(FlxG.game);
 		});
 	}
+
+	#if mobile
+	public static function initMobile():Void
+	{
+		FlxG.scaleMode = new mobile.FullScreenScaleMode();
+		mobile.ScreenUtil.init();
+		MobileInput.init();
+
+		#if android
+		FlxG.android.preventDefaultKeys = [BACK];
+		androidmanager.view.Window.keepScreenOn = true;
+		androidmanager.view.Window.setLayoutInCutout(true);
+		androidmanager.view.Window.immersive = true;
+		androidmanager.callback.Callback.init();
+		androidmanager.callback.Callback.onPause.add(onAppPause);
+		#elseif ios
+		lime.system.System.allowScreenTimeout = false;
+		FlxG.signals.focusLost.add(onAppPause);
+		#end
+	}
+
+	static function onAppPause():Void
+	{
+		if (FlxG.save.data != null) FlxG.save.flush();
+		if (Std.isOfType(FlxG.state, PlayState) && FlxG.state.subState == null)
+			MobileInput.inject('pause');
+	}
+	#end
 
 	static function resetSpriteCache(sprite:Sprite):Void
 	{

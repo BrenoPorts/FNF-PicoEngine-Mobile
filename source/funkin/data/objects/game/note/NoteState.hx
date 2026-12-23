@@ -2356,14 +2356,14 @@ class NoteStyleData
 			if(p == null) continue;
 			try
 			{
-				if(sys.FileSystem.exists(p))
+				if(FileSystem.exists(p))
 					return p;
 			}
 			catch(e:Dynamic) {}
 			try
 			{
 				var full:String = Paths.getPath(p, TEXT);
-				if(full != null && sys.FileSystem.exists(full)) return full;
+				if(full != null && FileSystem.exists(full)) return full;
 			}
 			catch(e:Dynamic) {}
 		}
@@ -2397,7 +2397,7 @@ class NoteStyleData
 		#if sys
 		try
 		{
-			if(sys.FileSystem.exists(key))
+			if(FileSystem.exists(key))
 				return true;
 		}
 		catch(e:Dynamic) {}
@@ -2411,8 +2411,8 @@ class NoteStyleData
 		#if sys
 		try
 		{
-			if(sys.FileSystem.exists(path))
-				return sys.io.File.getContent(path);
+			if(FileSystem.exists(path))
+				return File.getContent(path);
 		}
 		catch(e:Dynamic) {}
 		#end
@@ -2426,8 +2426,8 @@ class NoteStyleData
 		try
 		{
 			var full:String = Paths.getPath(path, TEXT);
-			if(full != null && sys.FileSystem.exists(full))
-				return sys.io.File.getContent(full);
+			if(full != null && FileSystem.exists(full))
+				return File.getContent(full);
 		}
 		catch(e:Dynamic) {}
 		#end

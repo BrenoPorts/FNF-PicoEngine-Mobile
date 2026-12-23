@@ -18,7 +18,7 @@ class MainMenuState extends MusicBeatState
 	public static var curSelected:Int = 0;
 	public static var curColumn:MainMenuColumn = CENTER;
 
-	var allowMouse:Bool = true; // Enable the mouse function in the Main Menu
+	var allowMouse:Bool = #if mobile false #else true #end; // Enable the mouse function in the Main Menu
 	var menuItems:FlxTypedGroup<FlxSprite>;
 	var leftItem:FlxSprite;
 	var rightItem:FlxSprite;
@@ -92,7 +92,7 @@ class MainMenuState extends MusicBeatState
 		}
 
 		#if mobile
-		var mobileVersion:FlxText = new FlxText(12, FlxG.height - 18, 16, "Pico Engine Mobile v" + Application.current.meta.get('version'), 12);
+		var mobileVersion:FlxText = new FlxText(0, FlxG.height - 36, 0, "Pico Engine Mobile v" + Application.current.meta.get('version'), 12);
 		mobileVersion.scrollFactor.set();
 		mobileVersion.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(mobileVersion);
@@ -123,7 +123,43 @@ class MainMenuState extends MusicBeatState
 		}
 		#end
 		FlxG.camera.follow(camFollow, null, 0.15);
+
+		#if mobile
+		addMenuControls();
+		backButton.y = 10;
+		#end
 	}
+
+	#if mobile
+	function handleTouch():Void
+	{
+		if(this != MobileInput.topState()) return;
+
+		var camera:FlxCamera = TouchUtil.getStateCamera(this);
+		var column:MainMenuColumn = null;
+		var index:Int = -1;
+		if(leftItem != null && TouchUtil.tapped(leftItem, camera)) column = LEFT;
+		else if(rightItem != null && TouchUtil.tapped(rightItem, camera)) column = RIGHT;
+		else
+		{
+			index = TouchUtil.tappedIndex(cast menuItems.members.slice(0, optionShit.length), camera);
+			if(index != -1) column = CENTER;
+		}
+		if(column == null) return;
+
+		if(column == curColumn && (column != CENTER || index == curSelected))
+		{
+			mobile.Haptics.confirm();
+			MobileInput.inject('accept');
+			return;
+		}
+
+		curColumn = column;
+		if(column == CENTER) curSelected = index;
+		mobile.Haptics.select();
+		changeItem();
+	}
+	#end
 
 	function createMenuItem(name:String, x:Float, y:Float):FlxSprite
 	{
@@ -222,6 +258,9 @@ class MainMenuState extends MusicBeatState
 				timeNotMoving += elapsed;
 				if(timeNotMoving > 2) FlxG.mouse.visible = false;
 			}
+			#if mobile
+			handleTouch();
+			#end
 			switch(curColumn)
 			{
 				case CENTER:

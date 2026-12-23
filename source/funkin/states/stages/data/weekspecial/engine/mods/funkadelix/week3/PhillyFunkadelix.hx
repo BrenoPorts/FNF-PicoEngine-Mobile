@@ -64,7 +64,7 @@ class PhillyFunkadelix extends BaseStage
 			var warp = PlayState.instance.createRuntimeShader('warp');
 			var chrom = PlayState.instance.createRuntimeShader('chromFNF');
 			var shadows = PlayState.instance.createRuntimeShader('flixel-shadows');
-			// PlayState.instance.camGame.setFilters([new ShaderFilter(bloom), new ShaderFilter(warp), new ShaderFilter(chrom), new ShaderFilter(shadows)]);
+			// PlayState.instance.camGame.filters = [new ShaderFilter(bloom), new ShaderFilter(warp), new ShaderFilter(chrom), new ShaderFilter(shadows)];
 		}
 		*/
 	}

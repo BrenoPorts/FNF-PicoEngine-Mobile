@@ -7,8 +7,8 @@ import haxe.Json;
 using StringTools;
 
 #if sys
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 
 /**
@@ -382,7 +382,7 @@ class PreloadData
 			var resolved:String = Paths.video(path);
 			trace('[PreloadData] Paths.video → ' + resolved);
 			#if sys
-			if(resolved != null && !sys.FileSystem.exists(resolved))
+			if(resolved != null && !FileSystem.exists(resolved))
 				trace('[PreloadData] video file missing: ' + resolved);
 			#end
 		}
@@ -412,8 +412,8 @@ class PreloadData
 			if(full != null)
 			{
 				#if sys
-				if(sys.FileSystem.exists(full))
-					sys.io.File.getContent(full);
+				if(FileSystem.exists(full))
+					File.getContent(full);
 				#end
 			}
 		}
@@ -563,8 +563,8 @@ class PreloadData
 		#if sys
 		try
 		{
-			if(sys.FileSystem.exists(path))
-				return sys.io.File.getContent(path);
+			if(FileSystem.exists(path))
+				return File.getContent(path);
 		}
 		catch(e:Dynamic) {}
 		#end
@@ -578,8 +578,8 @@ class PreloadData
 		try
 		{
 			var full:String = Paths.getPath(path, TEXT, null, true);
-			if(full != null && sys.FileSystem.exists(full))
-				return sys.io.File.getContent(full);
+			if(full != null && FileSystem.exists(full))
+				return File.getContent(full);
 		}
 		catch(e:Dynamic) {}
 		#end
@@ -591,7 +591,7 @@ class PreloadData
 		#if sys
 		try
 		{
-			if(sys.FileSystem.exists(path)) return true;
+			if(FileSystem.exists(path)) return true;
 		}
 		catch(e:Dynamic) {}
 		#end
@@ -604,7 +604,7 @@ class PreloadData
 		try
 		{
 			var full:String = Paths.getPath(path, TEXT, null, true);
-			if(full != null && sys.FileSystem.exists(full)) return true;
+			if(full != null && FileSystem.exists(full)) return true;
 		}
 		catch(e:Dynamic) {}
 		#end

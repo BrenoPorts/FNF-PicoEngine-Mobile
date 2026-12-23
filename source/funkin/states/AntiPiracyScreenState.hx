@@ -193,7 +193,7 @@ class AntiPiracyScreenState extends MusicBeatState
 			{
 				var file:String = Paths.getFolderPath('images/menus/backgrounds/menuDesat.png', 'shared');
 				#if MODS_ALLOWED
-				if(sys.FileSystem.exists(file))
+				if(FileSystem.exists(file))
 					desatBg.loadGraphic(file);
 				else
 				#end
@@ -457,8 +457,8 @@ class AntiPiracyScreenState extends MusicBeatState
 			var path:String = resolveDialoguePath(dialogueFileName);
 			var raw:String = null;
 			#if MODS_ALLOWED
-			if(sys.FileSystem.exists(path))
-				raw = sys.io.File.getContent(path);
+			if(FileSystem.exists(path))
+				raw = File.getContent(path);
 			#end
 			if(raw == null)
 			{
@@ -861,6 +861,9 @@ class AntiPiracyScreenState extends MusicBeatState
 
 		if(inDialogue && dialogueBox == null)
 		{
+			#if mobile
+			MobileControls.handleTap(this);
+			#end
 			if(controls.ACCEPT || controls.UI_RIGHT_P)
 				advanceBuiltinDialogue();
 			if(controls.BACK)
@@ -874,6 +877,10 @@ class AntiPiracyScreenState extends MusicBeatState
 			return;
 
 		if(!canSelect) return;
+
+		#if mobile
+		MobileControls.handleList(this, cast optionGroup.members, curSelected, (change:Int) -> changeSelection(change));
+		#end
 
 		if(controls.UI_UP_P) changeSelection(-1);
 		if(controls.UI_DOWN_P) changeSelection(1);
@@ -905,7 +912,7 @@ class AntiPiracyScreenState extends MusicBeatState
 		{
 			var file:String = Paths.getFolderPath('images/' + rel + '.png', ASSET_ROOT);
 			#if MODS_ALLOWED
-			if(sys.FileSystem.exists(file))
+			if(FileSystem.exists(file))
 				return file;
 			#end
 		}
@@ -963,7 +970,7 @@ class AntiPiracyScreenState extends MusicBeatState
 		{
 			var file:String = Paths.getFolderPath('dialogue/' + name + '.json', ASSET_ROOT);
 			#if MODS_ALLOWED
-			if(sys.FileSystem.exists(file)) return file;
+			if(FileSystem.exists(file)) return file;
 			#end
 			try
 			{
