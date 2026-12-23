@@ -141,12 +141,15 @@ class FlxDrawQuadsItem extends FlxDrawBaseItem<FlxDrawQuadsItem>
 		final shader = shader != null ? shader : graphics.shader;
 		shader.bitmap.input = graphics.bitmap;
 		shader.bitmap.filter = (camera.antialiasing || antialiasing) ? LINEAR : NEAREST;
-		shader.alpha.value = alphas;
+		if (shader.alpha != null)
+			shader.alpha.value = alphas;
 
 		if (colored || hasColorOffsets)
 		{
-			shader.colorMultiplier.value = colorMultipliers;
-			shader.colorOffset.value = colorOffsets;
+			if (shader.colorMultiplier != null)
+				shader.colorMultiplier.value = colorMultipliers;
+			if (shader.colorOffset != null)
+				shader.colorOffset.value = colorOffsets;
 		}
 
 		setParameterValue(shader.hasTransform, true);
@@ -162,6 +165,8 @@ class FlxDrawQuadsItem extends FlxDrawBaseItem<FlxDrawQuadsItem>
 
 	inline function setParameterValue(parameter:ShaderParameter<Bool>, value:Bool):Void
 	{
+		if (parameter == null)
+			return;
 		if (parameter.value == null)
 			parameter.value = [];
 		parameter.value[0] = value;
