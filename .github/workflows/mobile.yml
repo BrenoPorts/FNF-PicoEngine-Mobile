@@ -25,6 +25,14 @@ on:
           - android
           - ios
         default: all
+      variants:
+        description: Asset variants to build
+        type: choice
+        options:
+          - all
+          - optimized
+          - original
+        default: all
       build_type:
         description: Build type
         type: choice
@@ -45,6 +53,9 @@ on:
       platforms:
         type: string
         default: all
+      variants:
+        type: string
+        default: optimized
       build_type:
         type: string
         default: release
@@ -87,21 +98,46 @@ env:
     --remove-junk
 
 jobs:
-  assets:
-    name: Optimizing assets
+  prepare:
+    name: Preparing the build
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 10
     outputs:
       suffix: ${{ steps.version.outputs.suffix }}
+      variants: ${{ steps.variants.outputs.list }}
     steps:
       - name: Pulling the new commit
         uses: actions/checkout@v7
+        with:
+          sparse-checkout: Project.xml
+          sparse-checkout-cone-mode: false
 
       - name: Reading the version
         id: version
         run: |
           VERSION=$(grep -oP '<app title="FNF: [^>]*\bversion="\K[^"]+' Project.xml | head -n 1)
           echo "suffix=${VERSION:-unknown}-${GITHUB_SHA::7}${{ env.BUILD_TYPE == 'debug' && '-debug' || '' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Choosing the variants
+        id: variants
+        env:
+          VARIANTS: ${{ inputs.variants || 'all' }}
+        run: |
+          case "$VARIANTS" in
+            all) echo 'list=["optimized","original"]' >> "$GITHUB_OUTPUT" ;;
+            optimized|original) echo "list=[\"$VARIANTS\"]" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Unknown variant: $VARIANTS"; exit 1 ;;
+          esac
+
+  assets:
+    name: Optimizing assets
+    needs: prepare
+    if: ${{ contains(needs.prepare.outputs.variants, 'optimized') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Pulling the new commit
+        uses: actions/checkout@v7
 
       - name: Restoring the asset store
         id: store
@@ -141,11 +177,15 @@ jobs:
           if-no-files-found: error
 
   android:
-    name: Android Build (ARM64)
-    needs: assets
-    if: ${{ (inputs.platforms || 'all') != 'ios' }}
+    name: Android Build (ARM64, ${{ matrix.variant }})
+    needs: [prepare, assets]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && (inputs.platforms || 'all') != 'ios' }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(needs.prepare.outputs.variants) }}
     steps:
       - name: Pulling the new commit
         uses: actions/checkout@v7
@@ -249,15 +289,21 @@ jobs:
           restore-keys: gradle-${{ env.CACHE_VERSION }}-
 
       - name: Downloading optimized assets
+        if: matrix.variant == 'optimized'
         uses: actions/download-artifact@v8
         with:
           name: mobile-assets
 
       - name: Unpacking optimized assets
+        if: matrix.variant == 'optimized'
         run: &unpack-assets |
           rm -rf assets
           tar -xf mobile-assets.tar
           rm mobile-assets.tar
+
+      - name: Preparing original assets
+        if: matrix.variant == 'original'
+        run: rm -rf assets/exclude
 
       - name: Using the bundled Lua
         run: &bundled-lua |
@@ -303,23 +349,31 @@ jobs:
           "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/release.keystore" --ks-pass "pass:$KEYSTORE_PASSWORD" --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASSWORD" --out build/PicoEngine-arm64.apk build/aligned.apk
           "$BUILD_TOOLS/apksigner" verify build/PicoEngine-arm64.apk
           rm -f "$RUNNER_TEMP/release.keystore"
-          echo "PicoEngine-arm64.apk: $(du -h build/PicoEngine-arm64.apk | cut -f 1)" >> "$GITHUB_STEP_SUMMARY"
+          echo "PicoEngine-arm64.apk (${{ matrix.variant }}): $(du -h build/PicoEngine-arm64.apk | cut -f 1)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Marking the original APK
+        if: matrix.variant == 'original'
+        run: mv build/PicoEngine-arm64.apk build/PicoEngine-arm64-original.apk
 
       - name: Uploading the APK
         uses: actions/upload-artifact@v7
         with:
-          name: PicoEngine-Android-${{ needs.assets.outputs.suffix }}
-          path: build/PicoEngine-arm64.apk
+          name: PicoEngine-Android-${{ needs.prepare.outputs.suffix }}${{ matrix.variant == 'original' && '-original' || '' }}
+          path: build/PicoEngine-arm64${{ matrix.variant == 'original' && '-original' || '' }}.apk
           compression-level: 0
           retention-days: 30
           if-no-files-found: error
 
   ios:
-    name: iOS Build
-    needs: assets
-    if: ${{ (inputs.platforms || 'all') != 'android' }}
+    name: iOS Build (${{ matrix.variant }})
+    needs: [prepare, assets]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && (inputs.platforms || 'all') != 'android' }}
     runs-on: macos-26
     timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(needs.prepare.outputs.variants) }}
     steps:
       - name: Pulling the new commit
         uses: actions/checkout@v7
@@ -370,12 +424,18 @@ jobs:
           restore-keys: hxcpp-ios-${{ env.CACHE_VERSION }}-${{ steps.sdk.outputs.version }}-${{ env.BUILD_TYPE }}-
 
       - name: Downloading optimized assets
+        if: matrix.variant == 'optimized'
         uses: actions/download-artifact@v8
         with:
           name: mobile-assets
 
       - name: Unpacking optimized assets
+        if: matrix.variant == 'optimized'
         run: *unpack-assets
+
+      - name: Preparing original assets
+        if: matrix.variant == 'original'
+        run: rm -rf assets/exclude
 
       - name: Using the bundled Lua
         run: *bundled-lua
@@ -401,13 +461,17 @@ jobs:
           cp -R "$APP" build/Payload/
           cd build
           zip -qry PicoEngine.ipa Payload
-          echo "PicoEngine.ipa: $(du -h PicoEngine.ipa | cut -f 1)" >> "$GITHUB_STEP_SUMMARY"
+          echo "PicoEngine.ipa (${{ matrix.variant }}): $(du -h PicoEngine.ipa | cut -f 1)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Marking the original IPA
+        if: matrix.variant == 'original'
+        run: mv build/PicoEngine.ipa build/PicoEngine-original.ipa
 
       - name: Uploading the IPA
         uses: actions/upload-artifact@v7
         with:
-          name: PicoEngine-iOS-${{ needs.assets.outputs.suffix }}
-          path: build/PicoEngine.ipa
+          name: PicoEngine-iOS-${{ needs.prepare.outputs.suffix }}${{ matrix.variant == 'original' && '-original' || '' }}
+          path: build/PicoEngine${{ matrix.variant == 'original' && '-original' || '' }}.ipa
           compression-level: 0
           retention-days: 30
           if-no-files-found: error
